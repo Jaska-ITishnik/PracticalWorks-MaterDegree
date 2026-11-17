@@ -46,3 +46,8 @@ Open `#/labs/huffman`. The Unicode code-point policy matches Shannon–Fano. Nex
 
 ## Presentation layout
 The interface uses an 18px reading scale, larger controls/tables and higher-contrast secondary text. The language selector stays in the sticky header; desktop lab navigation stays in a scrollable sidebar. Below 1024px the menu button opens the lab list beneath the header. Phone layouts stack cards/controls; wide tables and diagrams scroll within their panels.
+
+## Live site
+https://infolab-practical-labs.netlify.app
+
+Published on Netlify under the owner account. The live HTML, JavaScript and CSS were verified against the tested dist artifacts. For future authorized production updates, build and run `npx netlify-cli deploy --prod --no-build --dir dist --site b037d7b0-3073-401b-b17b-912635f4fe76` after authenticating locally. This is a manual deployment; Git pushes do not automatically publish changes. Local Netlify link state is ignored by Git.

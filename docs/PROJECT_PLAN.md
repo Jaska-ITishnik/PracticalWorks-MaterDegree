@@ -122,3 +122,13 @@ IHLB v1 uses code-point IDs for consistency with the requested Unicode policy. T
 - Cards use fewer columns at intermediate widths; narrow screens stack controls/cards while wide chart/table regions scroll internally. Touch controls remain at least 44–48px.
 - npm test: 57 passed. Typecheck, translation checks and root/subpath production builds passed. No algorithm changes or new dependencies.
 - Browser inventory found the user's running ADC page on localhost:5173; attachment failed with the existing timeoutMs tooling error. Actual desktop/mobile screenshots and rendered layout remain unverified.
+
+## Netlify production deployment — 2026-11-17
+- User authorized publication to their existing Netlify account and delegated selection of a suitable available name after infolab.netlify.app was found to belong to another site.
+- Created infolab-practical-labs under the authorized jaska-itishnik team.
+- Production URL: https://infolab-practical-labs.netlify.app
+- Site ID: b037d7b0-3073-401b-b17b-912635f4fe76; deploy ID: 6afbe4e318d5eed4c2bcad73.
+- Re-ran 57 tests, typecheck, 7 translation checks and production build successfully immediately before deployment. Uploaded dist only using the official Netlify CLI, with no backend or functions.
+- Public HTML, JavaScript and CSS return HTTP200; downloaded bytes/hash match the tested local production artifacts exactly.
+- Netlify browser automation remains unavailable due to the existing timeoutMs tab-creation failure; visual browser verification is not claimed. Labs 5–7 remain under development.
+- .netlify/ is ignored to keep machine-local linking state out of Git. No GitHub push or source-repository changes were published. CLI login authorized through Netlify's browser flow; no credentials stored in project files.
