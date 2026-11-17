@@ -114,3 +114,11 @@ IHLB v1 uses code-point IDs for consistency with the requested Unicode policy. T
 - React review: calculations separated from rendering, memoized immutable results, controlled lifted state, semantic labels/tables/live status, non-color-only selection and scrollable keyboard-focusable diagrams. No new dependencies.
 - Production served locally on port 4176. Chrome inventory accessible, but tab creation failed before navigation with the tool timeoutMs configuration error. Desktop/mobile visual and real-browser keyboard checks remain unverified. DOM tests are not browser verification.
 - Existing Git work preserved. No commits, remote changes or deployment. M3 implementation complete; browser acceptance pending.
+
+## Presentation readability and navigation — 2026-11-17
+- Increased body text to 18px, descriptions to 18–20px, labels/buttons/tables to 16–18px, section headings to 25–28px and diagram text to 16px; stronger secondary-text contrast and more generous spacing.
+- Sticky 96px header keeps the labelled language selector available. Desktop sidebar widened to 280px and independently scrolls within viewport; active links remain clearly marked.
+- Below 1024px a compact accessible menu button opens navigation immediately below the header; two columns on tablets and one on phones. Escape and route-change closing remain supported. No language, route or simulator state is remounted.
+- Cards use fewer columns at intermediate widths; narrow screens stack controls/cards while wide chart/table regions scroll internally. Touch controls remain at least 44–48px.
+- npm test: 57 passed. Typecheck, translation checks and root/subpath production builds passed. No algorithm changes or new dependencies.
+- Browser inventory found the user's running ADC page on localhost:5173; attachment failed with the existing timeoutMs tooling error. Actual desktop/mobile screenshots and rendered layout remain unverified.

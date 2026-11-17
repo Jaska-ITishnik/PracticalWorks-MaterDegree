@@ -43,3 +43,6 @@ Open `#/labs/shannon-fano`. Enter up to 2048 Unicode code points (32 distinct sy
 
 ## Huffman laboratory
 Open `#/labs/huffman`. The Unicode code-point policy matches Shannon–Fano. Next/Previous/Restart reveal least-weight merges, numbered candidates and current subtrees. Show all merges reveals the tree, code table, encoded payload, editable decoder, entropy, weighted length and same-text Shannon–Fano comparison. PDF counts and hello huffman presets are included. Exact IHLB teaching storage uses a 15-byte header, 8 bytes per code-point/frequency entry and packed payload; padding is reported separately. The PDF example has 140 payload bits but 113 total IHLB bytes. Serializer and malformed-data tests pass. Browser visual verification remains blocked by Chrome tab creation.
+
+## Presentation layout
+The interface uses an 18px reading scale, larger controls/tables and higher-contrast secondary text. The language selector stays in the sticky header; desktop lab navigation stays in a scrollable sidebar. Below 1024px the menu button opens the lab list beneath the header. Phone layouts stack cards/controls; wide tables and diagrams scroll within their panels.
