@@ -1,24 +1,24 @@
 # InfoLab project plan
 
 ## Approved scope and decisions
-Frontend-only React, TypeScript and Vite; hash routes; Uzbek Latin (default), English and Russian. No backend, accounts, grading, code execution, publication or remote repository creation. Browser-local algorithms remain separate from state, diagrams and content. Basic Hamming only (SECDED explanation); exact byte-based Huffman teaching format; guided ungraded practice.
+Frontend-only React, TypeScript and Vite; hash routes; Uzbek Latin (default), English and Russian. No backend, accounts, grading, code execution, publication or remote repository creation. Browser-local algorithms remain separate from state, diagrams and content. Basic Hamming only (SECDED explanation); exact Huffman teaching format using code-point identifiers; guided ungraded practice.
 
 ## Milestones and acceptance criteria
 | Milestone | Deliverables | Acceptance and verification | Status |
 |---|---|---|---|
 | M0 Source baseline | Physical page map, discrepancies, corrected fixtures | All 39 PDF pages reviewed; important image formulas and diagrams inspected; corrected reference calculations recorded | Source review complete |
 | M1 Foundation | Shell, home, seven routes, responsive tokens, localization, safe storage | All routes work on desktop/mobile; all three locales complete; interpolation checked; route/state preserved; typecheck and root/subpath builds pass | Implemented; automated checks passed; visual browser verification pending |
-| M2 ADC and information | Pure calculations, traces, visualizations and translated teaching content | ADC rounding/clipping and entropy/MI fixtures, boundaries, invalid inputs, language changes mid-step pass | Pending |
-| M3 Coding | Shannon–Fano and Huffman trees, decoding, comparison and serializer | Prefix-free round trips; deterministic ties; 2.75-bit and 140-bit fixtures; exact metadata/padding accounting; malformed streams rejected | Pending |
+| M2 ADC and information | Pure calculations, traces, visualizations and translated teaching content | ADC rounding/clipping and entropy/MI fixtures, boundaries, invalid inputs, language changes mid-step pass | ADC and information lab implemented; automated checks passed; browser QA pending |
+| M3 Coding | Shannon–Fano and Huffman trees, decoding, comparison and serializer | Prefix-free round trips; deterministic ties; 2.75-bit and 140-bit fixtures; exact metadata/padding accounting; malformed streams rejected | Shannon–Fano, Huffman, comparison and serializer implemented; automated checks passed; browser QA pending |
 | M4 Hamming | Parity matrix, error injection, syndrome, corrected habr example | Exhaustive four-bit single-error recovery; 8/16-bit cases; padding; honest multiple-error limitations | Pending |
 | M5 Automata and Gray | Three DFAs, transitions, reflection and conversions | Exhaustive short-string predicates; corrected 110100 trace; Gray uniqueness/adjacency/inverse properties | Pending |
 | M6 Release readiness | Accessibility/content review and deployment instructions | Full tests, locale checks, root/subpath builds, keyboard/mobile/reduced-motion checks; no fake outputs or missing translations | Pending |
 
 ## Foundation boundaries
-Lab simulators are explicitly under development. Existing src/algorithms/index.ts is an unverified draft from the interrupted implementation, is not imported by the UI, and must be audited against the approved plan before M2–M5. No simulation milestone is complete.
+Labs 1–4 have interactive calculations; labs 5–7 are explicitly under development. Existing src/algorithms/index.ts is an unverified draft from the interrupted implementation, is not imported by the UI, and must be audited against the approved plan before M2–M5. Browser acceptance for M2 remains pending.
 
 ## Algorithm conventions for later milestones
-ADC: 1–12 bits, endpoint-inclusive voltage levels, explicit clipping, midpoint-up default and ties-to-even comparison. Entropy/MI: bits by default, nats conversion, zero contributions and strict validation. Shannon–Fano: sorted descending weights, code-point tie order, earliest balanced split, single symbol 0. Huffman: UTF-8 bytes, deterministic min-weight queue, left 0/right 1; storage 15-byte header + 5 bytes per alphabet entry + ceil(payload bits/8). Hamming: even parity, 4/8/16 data bits, r derived from 2^r >= m+r+1, UTF-8 and original-length padding. DFA: starts-with-1, ends-with-1, even parity. Gray: reflected binary code, widths 1–10, XOR conversion/inverse.
+ADC: 1–12 bits, endpoint-inclusive voltage levels, explicit clipping, midpoint-up default and ties-to-even comparison. Entropy/MI: bits by default, nats conversion, zero contributions and strict validation. Shannon–Fano: sorted descending weights, code-point tie order, earliest balanced split, single symbol 0. Huffman: Unicode code points matching Shannon–Fano, deterministic min-weight queue, left 0/right 1; storage 15-byte header + 8 bytes per code-point/frequency entry + ceil(payload bits/8). UTF-8 byte length is a separate baseline. Hamming: even parity, 4/8/16 data bits, r derived from 2^r >= m+r+1, UTF-8 and original-length padding. DFA: starts-with-1, ends-with-1, even parity. Gray: reflected binary code, widths 1–10, XOR conversion/inverse.
 
 ## Verification record
 Foundation checks are recorded after execution below. Installation, tests and builds do not establish completion of future simulations.
@@ -35,4 +35,82 @@ Foundation checks are recorded after execution below. Installation, tests and bu
 - Git: directory is not a Git repository; no commits, remotes, push or deployment performed.
 
 ### Next work
-First perform desktop/mobile browser QA when the connection is available. Then begin M2 only when requested. Do not import the legacy algorithm draft without audit and algorithm regression tests. M2–M6 remain pending.
+First perform desktop/mobile browser QA when the connection is available. M2 implementation and automated checks are finished; complete browser QA when the connection is available. M3 implementation and automated checks are finished; begin M4 only when requested. Do not import the legacy algorithm draft without audit and algorithm regression tests. M2–M6 remain pending.
+
+## Practical work 1 — ADC implementation
+- Added pure `src/algorithms/adc.ts`, controlled `src/labs/AdcLab.tsx`, and presentation-only `src/labs/AdcChart.tsx`. The legacy algorithm draft remains disconnected.
+- Sources: physical PDF pp.1–6, especially p.5 figure and p.6 rounding code; source discrepancy ADC-01.
+- Signals: sine, triangular, separate six-value PDF hand-rounding demonstration. Generated wave window is 0 <= t < 1 second, phase zero, no DC offset. Frequency .1–20 Hz, peak amplitude 0–10 V, integer sampling 1–512 Hz, bit depth 1–12. Input range fixed at -5…+5 V.
+- Quantizer: 2^b endpoint-inclusive levels, step 10/(2^b-1); clamp input first, choose nearest level index with midpoint ties upward. Zero is not a representable level. Error is reconstructed minus ORIGINAL sample, including overload when clipped. Only nonclipped samples have the half-step error bound.
+- PDF mode: nearest integer volt with halves upward, four-bit notation, no invented sample timestamps or curve. It does not use the bipolar configurable quantizer. Python ties-to-even discrepancy explained in all three languages.
+- Four independently selectable stages; sample inspection slider; actual result table; stage-dependent curve, points, level lines and square quantized markers. At high bit depths at most 32 actual level lines are drawn and the limitation is labelled; all levels are used by calculations.
+- State is held above route pages, preserving parameters/stage/selection across language and route changes. Invalid fields replace stale results with translated validation. Reset restores defaults.
+- Theory: alias warning at/below twice sine frequency (nonzero amplitude), equality/phase caveat, band limitation and ideal reconstruction assumptions, triangular-wave harmonics and finite graph limitations. No reconstruction is claimed or simulated.
+
+### ADC verification — 2026-11-17
+- `npm test`: 21 passed across 4 files (7 ADC algorithm tests, 3 ADC integration tests, 4 foundation tests, 7 locale tests).
+- Boundaries: all bit-depth endpoints/clipping, midpoint neighbors, fixed-width codes, half-step error bound, sample timing/caps, triangle quarter-cycle values, invalid/nonfinite inputs, source code fixture.
+- DOM integration: active configuration and selected stage/sample preserved through uz/ru/en, translated warning and validation, reset, route navigation, PDF separation/codes/unknown timestamps. Existing navigation tests updated for the real ADC and second select control.
+- `npm run typecheck`, `npm run check:translations`, `npm run build`, `npm run build:subpath`: passed.
+- React quality review: pure calculations isolated; memoized curve/results; controlled inputs; no translated text in state; accessible labels/pressed stage buttons/live explanations; scrollable table and chart; no animation dependency.
+- Chrome inventory available, but tab creation again failed before navigation with the browser tool's timeoutMs configuration error. Desktop/mobile screenshots, actual keyboard interaction and visual layout remain UNVERIFIED. DOM checks are not a substitute for those checks.
+- Nothing deployed or pushed. M2 remains partially complete because lab 2 is not implemented.
+
+## Practical work 2 — Statistical measurement of information
+- Pure `src/algorithms/information.ts` is separate from controlled `src/labs/InformationLab.tsx` and presentation-only `src/labs/InformationChart.tsx`. The old unverified index.ts is not imported.
+- A: editable outcome names/probabilities; PDF [.2,.3,.1,.4], exam distributions [.5,.3,.1,.1] and [.1,.2,.4,.3]; equal and certain examples. Add/remove outcomes (1–32), unique nonempty names <=60 characters, finite probabilities in [0,1]. Sum tolerance is 1e-9; no silent normalization. Empty probability fields are invalid rather than zero. Names/categories are user data, not translated.
+- Entropy formula H=-sum(p log2 p), zero-probability contribution defined as zero. Probability bars have labels and a complete HTML contribution table. Invalid edits hide stale calculations while retaining the independent MI section.
+- B: editable paired category sequences with PDF preset, independent and identical-variable examples. Comma/semicolon/whitespace separators; optional outer brackets; no executable input. Equal nonzero length, max512 pairs and max16 categories per variable; reject empty fields and oversized categories.
+- MI: complete joint count matrix including zero cells and row/column totals; X/Y marginal counts/probabilities; expandable joint probability/contribution table; I=sum(pxy log2(pxy/(px py))). Zero cells contribute zero; individual negative contributions are explained; only tiny negative floating residue is clamped. Results in bits with nats conversion for PDF comparison.
+- Educational text: certainty/equiprobability, base-2 vs natural logarithm, empirical estimates, finite-sample limits and explicit noncausation statement. No runtime translation or network calculation dependencies.
+- Both sections retain raw edits across route and uz/en/ru changes; all formulas, controls, errors, chart/table labels and dynamic result units are localized.
+
+### Information verification — 2026-11-17
+- `npm test`: 34 tests passed across 6 files (9 information algorithm tests, 4 information UI tests, 21 existing tests).
+- Tests cover PDF entropy/grades/MI values, joint/marginal counts, known uniform/certain distributions, zero contributions, tolerance acceptance/rejection, independence, identity, symmetry/relabeling, invalid/nonfinite/oversized inputs, parser rules, live invalidation, outcome editing/add/remove, active uz/ru/en switching and route-state preservation.
+- `npm run typecheck`, `npm run check:translations` (7 tests), `npm run build`, `npm run build:subpath`: passed.
+- React review: controlled inputs; calculations independent of locale; state lifted above route pages; no effects needed for derived results; semantic labels, headings, tables, live outputs, scrollable regions; mobile single-column rules and no color-only chart interpretation.
+- Production build served locally at 127.0.0.1:4174. Chrome inventory was available but tab creation failed before navigation with `Cannot read properties of undefined (reading 'timeoutMs')`. Neither section could be visually verified in the browser; desktop/mobile layout and browser keyboard QA remain pending. DOM checks passed and are not claimed as browser verification.
+- No new packages installed. No deployment, push or remote changes. Directory remains outside Git.
+
+## Practical work 3 — Shannon–Fano implementation
+- New pure src/algorithms/shannonFano.ts counts literal Unicode code points with Array.from. Limit 2048 code points and 32 distinct symbols. No case conversion, whitespace trimming or Unicode normalization; combining marks and multi-code-point emoji are separate symbols.
+- Sort descending integer frequency, then ascending numeric Unicode code point. Evaluate all nonempty contiguous splits, minimizing absolute count-total difference; strict improvement only means equal minima choose the earliest boundary. Left/0 recursion precedes right/1 recursion.
+- Trace stores each split, group symbols and weights. Controlled UI state holds text, current split and optional edited decoder bits above route pages. Editing text restarts the trace and restores generated bits. Language/route changes preserve state.
+- Presentation-only FanoTree reveals nodes/edges by creation step. Previous/next/show-all/restart controls, translated split explanation, scrollable tree and current-prefix table show the process before final encoding. Completed construction reveals entropy, weighted average length, payload count, bitstream, editable decoder and recovered message.
+- Prefix property explained via root-to-leaf decoding. Single-symbol convention uses 0 with H=0 and L=1. Empty input has a real empty state and zero-bit payload; malformed/nonbinary/incomplete bitstreams terminate with translated validation rather than looping. Decoder limit 65536 bits.
+- PDF p.15 example represented by A…H counts 4,4,2,2,1,1,1,1: codes 00,01,100,101,1100,1101,1110,1111; H=L=2.75; 16-symbol teaching message payload=44 bits. Ordering of the source teaching message is explicitly an addition, not quoted from the PDF.
+- Accuracy note: Shannon–Fano can be optimal but is not universally optimal. Count distribution 35,17,17,16,15 gives L=2.31 under this rule versus Huffman L=2.30. Payload is explicitly distinct from complete storage.
+
+### Shannon–Fano verification — 2026-11-17
+- npm test: 44 tests passed across 8 files (7 new algorithm and 3 new interface tests, 34 previous tests).
+- Tests cover source codewords/metrics, nonempty minimum-difference splits and earliest ties, numeric code-point tie order, prefix-free codes, deterministic codebooks, Unicode/combining-mark and generated-message round trips, empty/singleton cases, limits, invalid/incomplete decoder input, progressive UI, edited decoder errors/recovery, locale changes and route-state preservation.
+- npm run typecheck, npm run check:translations (7 tests), npm run build, npm run build:subpath: passed.
+- React review: memoized pure construction, presentation-only SVG, controlled inputs and state above routes, no translated sentences in algorithm/state, semantic table/labels/live steps, disabled boundary controls, scrollable keyboard-focusable diagram and table. No animation requirement or new dependency.
+- Production served at 127.0.0.1:4175; Chrome tab creation again failed before navigation with the tool timeoutMs configuration error. Desktop/mobile visual verification and real-browser keyboard QA remain pending; passing DOM tests are not claimed as browser verification.
+- Git is now present; existing modified/untracked work preserved. No commits, remote changes or deployment.
+- M3 remains partial: Huffman, cross-algorithm interactive comparison and serialized storage are not implemented in this task.
+
+## Practical work 4 — Huffman implementation
+- Pure src/algorithms/huffman.ts; controlled src/labs/HuffmanLab.tsx; presentation-only src/labs/HuffmanForest.tsx. Legacy index.ts remains disconnected.
+- Literal Unicode code points, matching Shannon–Fano as requested: <=2048 total and <=32 distinct. Preserve case, whitespace and combining marks; no grapheme merging or normalization. This supersedes the initial byte-symbol default for this teaching view.
+- Immutable queue snapshots with next/previous/restart/show-all. Queue order: ascending weight, smallest descendant numeric code point, creation ID. First minimum is left/0; second right/1. Next two candidates have numbered labels and dashed borders; latest parent is emphasized. Other valid tie choices may yield different codewords. Autoplay was optional and is not included.
+- Final tree, table, entropy, weighted average length, encoded payload and editable decoder; translated validation, empty/singleton cases (code 0, H=0, L=1). State survives route and locale changes.
+- PDF frequency preset A20 B17 C6 D3 E2 F2 G2 H1 I1 J1, hello huffman, and counterexample 35,17,17,16,15. The same-text Shannon–Fano comparison uses identical code-point frequencies.
+- Explain frequent-symbol shorter-code tendency, optimal average length among binary prefix codes for specified frequencies, and distinction between payload and complete storage.
+
+### Exact teaching storage decision
+IHLB v1 uses code-point IDs for consistency with the requested Unicode policy. This replaces the originally proposed byte-symbol entry; it is explicitly a teaching format, not a universal compression standard.
+- Header: ASCII IHLB (4 bytes), version=1 (1 byte), original code-point count (u32), alphabet count (u16), payload bit count (u32). Total 15 bytes; integers big-endian.
+- Entries sorted by numeric code point: u32 code point + u32 positive frequency, 8 bytes per entry. Reconstruct the tree using the deterministic comparator.
+- Payload packed MSB-first, zero padding in the final byte. Total = 15 + 8K + ceil(B/8). Pure serializer/deserializer validates bounds, lengths, sorted distinct identifiers, counts, padding and decoded frequencies.
+- PDF fixture: 55 original UTF-8 bytes; 140 payload bits; 18 packed payload bytes; 4 padding bits; 95 metadata bytes; 113 total IHLB bytes. The earlier byte-entry format would cost 83 bytes and is a different model.
+
+### Huffman verification — 2026-11-17
+- npm test: 57 tests passed across 10 files (10 new algorithm/storage tests, 3 new interface tests, 44 previous tests).
+- Coverage: source 140-bit fixture; queue minima/tree sums; deterministic leaf/internal ties; prefix-free codes; Unicode round trips; weighted lengths/merge cost; independently enumerated optimal merge cost on small distributions; Shannon–Fano comparison; empty/singleton/invalid cases; storage round trips, offset byte views, metadata/padding corruption and truncation.
+- Interface: next/previous/restart, labelled candidates, final metrics/exact storage, comparison, translated errors and recovery, active uz/ru/en state and route persistence.
+- npm run typecheck, npm run check:translations (7 tests), npm run build and npm run build:subpath passed.
+- React review: calculations separated from rendering, memoized immutable results, controlled lifted state, semantic labels/tables/live status, non-color-only selection and scrollable keyboard-focusable diagrams. No new dependencies.
+- Production served locally on port 4176. Chrome inventory accessible, but tab creation failed before navigation with the tool timeoutMs configuration error. Desktop/mobile visual and real-browser keyboard checks remain unverified. DOM tests are not browser verification.
+- Existing Git work preserved. No commits, remote changes or deployment. M3 implementation complete; browser acceptance pending.

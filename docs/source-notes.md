@@ -26,4 +26,28 @@ Source: practical_tasks.pdf, 39 physical pages; printed numbering restarts per l
 ## Verification references
 - Python round: https://docs.python.org/3/library/functions.html#round
 - sklearn units: https://scikit-learn.org/stable/modules/generated/sklearn.metrics.mutual_info_score.html
-- Future regression tests must cite these discrepancy IDs and source presets. No simulation results are rendered in the foundation.
+- Future regression tests must cite these discrepancy IDs and source presets. Practical works 1–4 render real calculations; labs 5–7 remain introductions.
+
+## ADC implementation traceability
+`src/algorithms/adc.ts` and `tests/adc.test.ts` implement and verify ADC-01. `pdfExample()` reproduces 0,1,3,3,3,1 with 4-bit codes and null times. `quantize()` independently uses fixed -5…+5 V endpoint-inclusive levels; it does not pretend the PDF integers are its output. The source quantization diagram informed the staged SVG, not its numeric parameters. Generated sine/triangle presets, bipolar range, one-second window and parameter limits are explicitly defined teaching additions. The triangle is not band-limited; no finite sample rate preserves its entire harmonic spectrum. `tests/adc-ui.test.tsx` verifies active locale switching, validation and PDF separation. `docs/PROJECT_PLAN.md` records browser verification limits.
+
+## Information implementation traceability
+- Physical p.9: grade labels 5,4,3,2 with probabilities [.5,.3,.1,.1] and [.1,.2,.4,.3] are preserved as editable presets.
+- Physical p.10: [.2,.3,.1,.4] gives H=1.8464393446710154 bits; PDF paired observations give I=.007214618474517421 bits = .005000792454427444 nats. The scikit-learn default uses natural logarithms; InfoLab explicitly uses log2 and explains the unit conversion (INFO-01).
+- `measureEntropy()`/`measureMutualInformation()` in src/algorithms/information.ts and tests/information.test.ts supply source regression fixtures. Tests also verify independent and certain distributions, zero cells and marginal counts.
+- Equal/certain and independent/identical-variable presets are labelled teaching additions. Empirical MI is not a causation claim or proof of population independence. Probabilities are not silently normalized, unlike library APIs that may normalize weights; the 1e-9 tolerance is explicit.
+- All three languages and editable-state behavior are covered by tests/information-ui.test.tsx; real-browser acceptance remains pending as recorded in the plan.
+
+## Shannon–Fano implementation traceability
+- Physical pp.11–14 introduce custom mappings and naive decoders. These are contextual examples, not Shannon–Fano construction; they are not executed or presented as generated prefix codes. Their unmatched-input infinite loops are not reproduced.
+- Physical p.15 image inspected: probabilities 1/4,1/4,1/8,1/8,1/16×4; codes 00,01,100,101,1100,1101,1110,1111; H=L=2.75. The preset uses A…H with counts 4,4,2,2,1,1,1,1 and a labelled constructed message, producing 44 payload bits. The source gives the distribution, not this message ordering.
+- SF-01: nonoptimal counterexample weights 35,17,17,16,15 gives L=2.31 vs Huffman 2.30. The app explicitly limits optimality claims and distinguishes payload from total storage.
+- Pure buildShannonFano/decodeShannonFano and tests/shannon-fano.test.ts trace this fixture. Integer-count splits avoid probability rounding during partition choice. Equal splits choose the earliest boundary; equal symbol counts use numeric code points.
+- Unicode code points, not graphemes/bytes; literal case/space/newline preservation and no normalization. Decoder rejects invalid/truncated bits with localized errors. tests/shannon-fano-ui.test.tsx verifies progressive construction and persisted locale/route state.
+
+## Huffman implementation traceability
+- Physical p.16 tree and pp.19–20 table: A20 B17 C6 D3 E2 F2 G2 H1 I1 J1; total55, weighted payload140 bits. Preset message ordering is a labelled teaching addition. The hello huffman preset comes from pp.20–22.
+- Ordinary tree construction, not canonical code assignment. Left0/right1 is allowed by p.18. Codewords may differ from the figure because of deterministic tie choices while optimal weighted cost agrees.
+- HUF-01: 140 payload bits become 18 packed bytes. Implemented code-point IHLB format adds 95 metadata bytes and includes 4 padding bits, total113 bytes. The earlier83-byte estimate refers to the separate byte-symbol format and is not the implemented total.
+- Consistent Unicode policy requested by user: code points like Shannon–Fano rather than the source byte assumption. Table entries therefore use u32 code point/u32 frequency. Original UTF-8 size shown separately.
+- src/algorithms/huffman.ts and tests/huffman.test.ts verify source totals, tree/prefix/weight invariants, ties, Unicode/edge cases and exact serialized storage. tests/huffman-ui.test.tsx verifies steps, decoding, localized active-state persistence and comparison.
