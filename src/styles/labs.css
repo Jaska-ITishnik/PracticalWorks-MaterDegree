@@ -1,0 +1,546 @@
+/* Lab simulator styles (pre-redesign). Each lab is restyled in Phase B. */
+.adc-lab {
+  margin-bottom: 32px;
+}
+.adc-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  align-items: end;
+}
+.adc-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.adc-fields input,
+.adc-fields select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid #b8c9bd;
+  border-radius: 7px;
+  background: white;
+  color: inherit;
+}
+.adc-reset,
+.adc-stages button {
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid #bacbbd;
+  border-radius: 8px;
+  background: white;
+  color: var(--green);
+}
+.adc-stages {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 22px 0;
+}
+.adc-stages button[aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+}
+.adc-explanation {
+  line-height: 1.8;
+  min-height: 3em;
+}
+.adc-warning {
+  background: #fff5df;
+  border-left: 4px solid #9b6c1e;
+  padding: 16px;
+  line-height: 1.8;
+  color: #604716;
+}
+.adc-fine {
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.adc-chart {
+  display: block;
+  width: 100%;
+  min-width: 480px;
+}
+.adc-chart text {
+  font:
+    16px system-ui,
+    sans-serif;
+  fill: #334b40;
+}
+.adc-plot {
+  padding: 12px;
+  overflow-x: auto;
+}
+.adc-legend {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 16px;
+  padding: 12px;
+}
+.adc-inspect {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 24px 0;
+}
+.adc-inspect input {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--green);
+}
+.adc-reading {
+  background: #e6efe8;
+  border-radius: 8px;
+  padding: 16px;
+  font-family: ui-monospace, monospace;
+  line-height: 1.8;
+}
+.adc-table-wrap {
+  overflow: auto;
+  max-height: 460px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.adc-table-wrap table {
+  border-collapse: collapse;
+  width: 100%;
+  white-space: nowrap;
+  font-size: 16px;
+  background: white;
+}
+.adc-table-wrap caption {
+  text-align: left;
+  padding: 16px;
+  color: var(--green);
+  background: #edf3ed;
+}
+.adc-table-wrap td,
+.adc-table-wrap th {
+  padding: 12px;
+  text-align: right;
+  border-bottom: 1px solid var(--border);
+}
+.adc-table-wrap thead th {
+  background: #eef3ec;
+  position: sticky;
+  top: 0;
+}
+.adc-table-wrap tr.is-selected {
+  background: #e9edf8;
+}
+.adc-table-wrap strong {
+  font-size: 14px;
+  color: #815210;
+}
+.adc-theory {
+  margin-top: 24px;
+}
+.adc-theory summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 10px 0;
+  font-weight: 650;
+}
+.adc-lab > p {
+  line-height: 1.8;
+}
+@media (max-width: 600px) {
+  .adc-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+  .adc-fields label:first-child {
+    grid-column: 1/-1;
+  }
+  .adc-stages button {
+    flex: 1 1 45%;
+    font-size: 16px;
+  }
+  .adc-controls {
+    padding: 18px;
+  }
+  .adc-legend {
+    gap: 10px;
+  }
+  .adc-lab {
+    min-width: 0;
+  }
+}
+
+.information-lab {
+  margin-bottom: 32px;
+}
+.information-section {
+  margin: 0 0 24px;
+}
+.information-section > p {
+  line-height: 1.8;
+}
+.information-preset {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 440px;
+}
+.outcome-inputs {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0;
+}
+.outcome-input {
+  display: grid;
+  grid-template-columns: 1fr 1fr 44px;
+  gap: 12px;
+  align-items: end;
+}
+.outcome-input label,
+.pair-inputs label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 16px;
+}
+.outcome-input input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid #b8c9bd;
+  border-radius: 7px;
+  font: inherit;
+  color: inherit;
+}
+.outcome-input button {
+  min-height: 44px;
+  background: #f3f5ef;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 26px;
+  color: inherit;
+}
+.information-lab button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.information-formula {
+  font-family: ui-monospace, monospace;
+  background: #edf3ed;
+  border-radius: 8px;
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+.information-result {
+  display: block;
+  font-size: 30px;
+  line-height: 1.5;
+  font-weight: 650;
+  color: var(--green);
+  margin: 20px 0;
+}
+.information-chart {
+  padding: 20px 0;
+  display: grid;
+  gap: 12px;
+}
+.probability-bar {
+  display: grid;
+  grid-template-columns: minmax(60px, 1fr) 3fr 80px;
+  gap: 12px;
+  align-items: center;
+  font-size: 16px;
+}
+.probability-bar > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bar-track {
+  height: 20px;
+  border: 1px solid #c3d2c4;
+  border-radius: 4px;
+  background: #eff3ed;
+  overflow: hidden;
+}
+.bar-track > div {
+  height: 100%;
+  background: var(--green);
+}
+.information-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0;
+}
+.pair-inputs,
+.marginal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.pair-inputs textarea {
+  min-height: 110px;
+  width: 100%;
+  padding: 14px;
+  resize: vertical;
+  border: 1px solid #b8c9bd;
+  border-radius: 8px;
+  font:
+    18px ui-monospace,
+    monospace;
+  color: inherit;
+}
+.information-details {
+  margin-top: 24px;
+}
+.information-details summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 10px 0;
+  font-weight: 650;
+}
+@media (max-width: 650px) {
+  .pair-inputs,
+  .marginal-grid {
+    grid-template-columns: 1fr;
+  }
+  .information-section {
+    padding: 18px;
+  }
+  .outcome-input {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
+    gap: 8px;
+  }
+  .probability-bar {
+    grid-template-columns: 60px 1fr 65px;
+    gap: 8px;
+  }
+  .information-result {
+    font-size: 26px;
+  }
+}
+
+.fano-lab {
+  margin-bottom: 28px;
+}
+.fano-lab > p {
+  line-height: 1.8;
+}
+.fano-input {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 17px;
+  margin: 20px 0;
+}
+.fano-input textarea {
+  width: 100%;
+  min-height: 110px;
+  resize: vertical;
+  padding: 14px;
+  border: 1px solid #b8c9bd;
+  border-radius: 8px;
+  font:
+    18px ui-monospace,
+    monospace;
+  color: inherit;
+}
+.fano-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 24px 0;
+}
+.fano-lab button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.fano-step {
+  background: #eaf0e4;
+  border-radius: 8px;
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+.fano-tree-wrap {
+  overflow: auto;
+  max-height: 650px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin: 20px 0;
+  background: #f9fbf8;
+}
+.fano-tree {
+  display: block;
+  width: 100%;
+}
+.fano-tree text {
+  font:
+    16px ui-monospace,
+    monospace;
+  fill: #264737;
+}
+.fano-metrics {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 19px;
+  font-weight: 650;
+  color: var(--green);
+}
+.fano-bitstream,
+.fano-message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #f1f4ef;
+  padding: 16px;
+  border-radius: 8px;
+  max-height: 250px;
+  overflow: auto;
+  font:
+    18px ui-monospace,
+    monospace;
+  line-height: 1.7;
+}
+.fano-bitstream {
+  word-break: break-all;
+}
+@media (max-width: 650px) {
+  .fano-lab {
+    padding: 18px;
+  }
+  .fano-controls button {
+    flex: 1 1 45%;
+  }
+  .fano-metrics {
+    display: block;
+  }
+}
+
+.huffman-queue {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 16px 0;
+  padding: 0;
+}
+.huffman-queue li {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 16px;
+  line-height: 1.7;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.huffman-queue .selected-node {
+  border: 2px dashed var(--green);
+  background: #e9f1e5;
+}
+.huffman-storage {
+  border-left: 3px solid #a17b38;
+  padding-left: 18px;
+}
+.huffman-storage p {
+  line-height: 1.8;
+}
+.huffman-storage .information-formula {
+  font-size: 17px;
+}
+
+/* Readable presentation scale and persistent, predictable navigation. */
+/* Larger readable sizes carried over from the readability pass. */
+.adc-fields {
+  grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+}
+.adc-fields label,
+.outcome-input label,
+.pair-inputs label,
+.fano-input {
+  font-size: 17px;
+}
+.adc-fields input,
+.adc-fields select,
+.outcome-input input,
+.pair-inputs textarea,
+.fano-input textarea {
+  font-size: 18px;
+  min-height: 48px;
+}
+.adc-reset,
+.adc-stages button {
+  font-size: 17px;
+  min-height: 48px;
+  padding: 12px 16px;
+  line-height: 1.4;
+}
+.adc-fine {
+  font-size: 16px;
+}
+.adc-table-wrap table {
+  font-size: 17px;
+}
+.adc-table-wrap td,
+.adc-table-wrap th {
+  padding: 14px 16px;
+}
+.adc-table-wrap {
+  max-height: 560px;
+}
+.adc-chart {
+  min-width: 700px;
+}
+.adc-chart text,
+.fano-tree text {
+  font-size: 16px;
+}
+.probability-bar,
+.adc-legend {
+  font-size: 17px;
+}
+.information-result {
+  font-size: 32px;
+}
+.fano-metrics {
+  font-size: 21px;
+}
+.fano-bitstream,
+.fano-message {
+  font-size: 18px;
+}
+.huffman-queue li,
+.huffman-storage .information-formula {
+  font-size: 17px;
+}
+@media (max-width: 600px) {
+  .information-section,
+  .fano-lab {
+    padding: 20px;
+  }
+  .adc-fields {
+    grid-template-columns: 1fr;
+  }
+  .adc-fields label:first-child {
+    grid-column: auto;
+  }
+  .adc-stages button {
+    flex: 1 1 45%;
+    font-size: 16px;
+  }
+  .outcome-input {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
+  }
+  .outcome-input label {
+    font-size: 16px;
+  }
+  .probability-bar {
+    grid-template-columns: 65px 1fr 65px;
+    font-size: 16px;
+  }
+  .information-result {
+    font-size: 27px;
+  }
+}

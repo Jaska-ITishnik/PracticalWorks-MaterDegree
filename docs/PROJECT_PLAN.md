@@ -132,3 +132,17 @@ IHLB v1 uses code-point IDs for consistency with the requested Unicode policy. T
 - Public HTML, JavaScript and CSS return HTTP200; downloaded bytes/hash match the tested local production artifacts exactly.
 - Netlify browser automation remains unavailable due to the existing timeoutMs tab-creation failure; visual browser verification is not claimed. Labs 5–7 remain under development.
 - .netlify/ is ignored to keep machine-local linking state out of Git. No GitHub push or source-repository changes were published. CLI login authorized through Netlify's browser flow; no credentials stored in project files.
+
+## UI overhaul — Phase A (shell and lesson layout) — 2026-11-30
+Goal: each lab reads as a short lesson: big idea → experiment → result → why. Labs 1–4 interiors are restyled one by one in Phase B; labs 5–7 are built on the new layout in Phase C.
+- Runtime: Node 24.22.3 via nvm (system apt Node 18 is too old for Vitest 5/jsdom 31).
+- Code reformatted once with Prettier 3 (print width 100, single quotes); no behaviour change (57/57 tests passed before and after).
+- Shell split into `src/components/` (Home, LabPage, LanguageSwitch, LabArt). Styles split into `src/styles/base.css` (tokens, shell, home, lesson layout) and `src/styles/labs.css` (existing lab styles, pending Phase B).
+- Language selector is now a UZ/EN/RU segmented button group (`aria-pressed`), still preserving route and simulator state.
+- Each lab page: header with PDF page badge and honest status (Ready / In progress), "big idea" text, three translated learning goals, a decorative SVG and a key formula (math notation, untranslated), then the simulator or an explicit "in development" panel, then previous/next lab cards.
+- Removed: personal notes panel and the stale sidebar footer. Their translation keys and the `objective` keys were deleted from all locales; new keys added in uz/en/ru.
+- Per-lab accent colours; status is shown by text and symbol, not colour alone. Reduced-motion disables transitions and smooth scrolling.
+
+### Verification
+- `npm test`: 58 passed (foundation tests rewritten for the course map, lesson intro, segmented language switch and state preservation; other UI tests now use `tests/helpers.ts`). `npm run check:translations`: 7 passed. Typecheck, `npm run build` and `npm run build:subpath` (/PracticalWorks/assets) passed. Prettier check clean.
+- Browser: headless Chrome 1440px and 390px screenshots of home, ADC, Huffman and Hamming inspected. Fixed simulator horizontal overflow and formula typography found during inspection. Interactive keyboard testing in a real browser not yet performed.
