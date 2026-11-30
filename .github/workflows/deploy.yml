@@ -1,0 +1,63 @@
+name: Test and deploy to Netlify
+
+# Every push to master is checked and, only if all checks pass,
+# published to https://infolab-practical-labs.netlify.app
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+# Never run two production deploys at the same time; the newest push wins.
+concurrency:
+  group: netlify-production
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NETLIFY_SITE_ID: b037d7b0-3073-401b-b17b-912635f4fe76
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Tests (algorithms, UI and translations)
+        run: npm test
+
+      - name: Translation completeness
+        run: npm run check:translations
+
+      - name: Production build
+        run: npm run build
+
+      - name: Deploy to Netlify (production)
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          # Passed as data, never interpolated into the script.
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          if [ -z "$NETLIFY_AUTH_TOKEN" ]; then
+            echo "::error::Repository secret NETLIFY_AUTH_TOKEN is not set."
+            exit 1
+          fi
+          title="$(printf '%s' "${COMMIT_MESSAGE:-manual run}" | head -n 1 | cut -c1-80)"
+          npx --yes netlify-cli@27.20.1 deploy \
+            --prod \
+            --no-build \
+            --dir dist \
+            --site "$NETLIFY_SITE_ID" \
+            --message "GitHub ${GITHUB_SHA::7}: $title"

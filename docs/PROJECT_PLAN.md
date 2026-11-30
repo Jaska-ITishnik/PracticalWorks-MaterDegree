@@ -1,7 +1,7 @@
 # InfoLab project plan
 
 ## Approved scope and decisions
-Frontend-only React, TypeScript and Vite; hash routes; Uzbek Latin (default), English and Russian. No backend, accounts, grading, code execution, publication or remote repository creation. Browser-local algorithms remain separate from state, diagrams and content. Basic Hamming only (SECDED explanation); exact Huffman teaching format using code-point identifiers; guided ungraded practice.
+Frontend-only React, TypeScript and Vite; hash routes; Uzbek Latin (default), English and Russian. No backend, accounts, grading or code execution. Publication was later authorized by the user: Netlify production site (2026-11-17) and automatic deploys from GitHub `master` (2026-11-30). Browser-local algorithms remain separate from state, diagrams and content. Basic Hamming only (SECDED explanation); exact Huffman teaching format using code-point identifiers; guided ungraded practice.
 
 ## Milestones and acceptance criteria
 | Milestone | Deliverables | Acceptance and verification | Status |
@@ -131,7 +131,7 @@ IHLB v1 uses code-point IDs for consistency with the requested Unicode policy. T
 - Re-ran 57 tests, typecheck, 7 translation checks and production build successfully immediately before deployment. Uploaded dist only using the official Netlify CLI, with no backend or functions.
 - Public HTML, JavaScript and CSS return HTTP200; downloaded bytes/hash match the tested local production artifacts exactly.
 - Netlify browser automation remains unavailable due to the existing timeoutMs tab-creation failure; visual browser verification is not claimed. Labs 5–7 remain under development.
-- .netlify/ is ignored to keep machine-local linking state out of Git. No GitHub push or source-repository changes were published. CLI login authorized through Netlify's browser flow; no credentials stored in project files.
+- .netlify/ is ignored to keep machine-local linking state out of Git. This deploy was a manual CLI upload of the local dist built from the working tree at that time (not tied to a commit); the user later pushed the source to GitHub themselves. CLI login authorized through Netlify's browser flow; no credentials stored in project files.
 
 ## UI overhaul — Phase A (shell and lesson layout) — 2026-11-30
 Goal: each lab reads as a short lesson: big idea → experiment → result → why. Labs 1–4 interiors are restyled one by one in Phase B; labs 5–7 are built on the new layout in Phase C.
@@ -160,3 +160,9 @@ No change to `src/algorithms/adc.ts`; all numbers come from `simulateAdc`, `quan
 ### Verification
 - `npm test` 59 passed (new ADC test: stage-by-stage columns, arrow keys, real 4-bit Δ/2 = 0.3333 V in comparison; validation test now checks the pre-sampling hint). Translations 7 passed; typecheck, root and subpath builds passed.
 - Headless Chrome via DevTools protocol (clicks stages before capture): desktop 1440px uz stage 1 and en stage 4; mobile 390px ru stage 3. Fixed during inspection: false out-of-range band at 4 V, metrics shown before their stage, highlight band covering axis labels, mobile stepper overflow.
+
+## Automatic deployment — 2026-11-30
+User requested that pushes to GitHub update the live site. Previously the site was a manual CLI upload, so pushes (e.g. commits edfe22e, 766c68e) did not change it; live assets were confirmed stale by comparing asset hashes.
+- Added `.github/workflows/deploy.yml`: on push to master (or manual run): Node 24, `npm ci`, typecheck, tests, translation check, build, then `netlify-cli@27.20.1 deploy --prod --no-build --dir dist` to site b037d7b0-…. Nothing deploys if a check fails; concurrent runs are cancelled in favour of the newest push. Commit message is passed via env var (no script injection). Each Netlify deploy message records the commit SHA, which ties the live site to a source revision.
+- Requires repository secret NETLIFY_AUTH_TOKEN, created by the user (never stored in the repository).
+- README deployment section rewritten; stale notes/publication/browser-status lines removed.
