@@ -24,7 +24,7 @@ it('preserves active ADC configuration, stage and selection through languages an
     target: { value: '10' },
   });
   fireEvent.change(screen.getByLabelText('ADC bit depth, 1–12'), { target: { value: '8' } });
-  fireEvent.click(screen.getByRole('button', { name: '4 · Binary encoding' }));
+  fireEvent.click(screen.getByRole('button', { name: /^Binary encoding/ }));
   fireEvent.change(screen.getByRole('slider'), { target: { value: '4' } });
   const before = screen.getByRole('table').textContent;
   for (const language of ['uz', 'ru', 'en']) {
@@ -63,7 +63,44 @@ it('validates empty/fractional inputs and resets, with translated errors', () =>
   expect(screen.getByRole('alert').textContent).toContain('Введите');
   fireEvent.click(screen.getByRole('button', { name: 'Сбросить' }));
   expect(screen.queryByRole('alert')).toBeNull();
-  expect(screen.getByRole('table')).toBeTruthy();
+  expect(screen.getByRole('img', { name: 'График сигнала и отсчётов АЦП' })).toBeTruthy();
+  expect(screen.queryByRole('table')).toBeNull();
+  expect(
+    screen.getByText('Таблица заполняется по ходу: начните измерения на шаге 2.'),
+  ).toBeTruthy();
+});
+it('reveals one layer per stage, supports arrow keys and compares bit depths with real numbers', () => {
+  mount();
+  const current = () =>
+    screen.getAllByRole('button').find((b) => b.getAttribute('aria-current') === 'step')!;
+  expect(current().textContent).toContain('Analog signal');
+  fireEvent.keyDown(current(), { key: 'ArrowRight' });
+  expect(current().textContent).toContain('Sampling');
+  const headers = () =>
+    within(screen.getByRole('table'))
+      .getAllByRole('columnheader')
+      .map((h) => h.textContent);
+  expect(headers()).toEqual(['Sample', 'Time (s)', 'Original (V)']);
+  expect(screen.queryByText('Fewer bits → bigger error')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: /Next step/ }));
+  expect(headers()).toEqual([
+    'Sample',
+    'Time (s)',
+    'Original (V)',
+    'Quantized (V)',
+    'Error q−x (V)',
+  ]);
+  const compare = screen.getByRole('list', { name: 'Fewer bits → bigger error' });
+  const rows = within(compare).getAllByRole('listitem');
+  expect(rows).toHaveLength(12);
+  // 4 bits: L = 16, Δ = 10/15 V, Δ/2 = 0.3333 V
+  expect(rows[3].textContent).toContain('0.3333 V');
+  expect(rows[3].textContent).toContain('current');
+  fireEvent.keyDown(current(), { key: 'ArrowRight' });
+  expect(headers()).toContain('Binary code');
+  expect(screen.getByRole('button', { name: /Next step/ }).hasAttribute('disabled')).toBe(true);
+  fireEvent.keyDown(current(), { key: 'ArrowLeft' });
+  expect(current().textContent).toContain('Quantization');
 });
 it('keeps PDF hand rounding separate and reveals the source codes at encoding stage', () => {
   mount();
@@ -71,7 +108,7 @@ it('keeps PDF hand rounding separate and reveals the source codes at encoding st
     target: { value: 'pdf' },
   });
   expect(screen.queryAllByRole('spinbutton')).toHaveLength(0);
-  fireEvent.click(screen.getByRole('button', { name: '4 · Binary encoding' }));
+  fireEvent.click(screen.getByRole('button', { name: /^Binary encoding/ }));
   const rows = within(screen.getByRole('table')).getAllByRole('row');
   expect(rows).toHaveLength(7);
   expect(rows[5].textContent).toContain('0011');

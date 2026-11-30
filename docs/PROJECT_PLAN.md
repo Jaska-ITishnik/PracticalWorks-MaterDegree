@@ -146,3 +146,17 @@ Goal: each lab reads as a short lesson: big idea → experiment → result → w
 ### Verification
 - `npm test`: 58 passed (foundation tests rewritten for the course map, lesson intro, segmented language switch and state preservation; other UI tests now use `tests/helpers.ts`). `npm run check:translations`: 7 passed. Typecheck, `npm run build` and `npm run build:subpath` (/PracticalWorks/assets) passed. Prettier check clean.
 - Browser: headless Chrome 1440px and 390px screenshots of home, ADC, Huffman and Hamming inspected. Fixed simulator horizontal overflow and formula typography found during inspection. Interactive keyboard testing in a real browser not yet performed.
+
+## UI overhaul — Phase B, Lab 1 ADC — 2026-11-30
+No change to `src/algorithms/adc.ts`; all numbers come from `simulateAdc`, `quantize` and `pdfExample`.
+- New shared simulator kit `src/components/lab/LabKit.tsx` (Stepper with ←/→ keys, StageNote, Metrics, Callout, Details) and `src/styles/labkit.css`; reused by labs 2–4 next.
+- Layout: settings card (slider + number input per parameter; the slider is a mouse shortcut, aria-hidden, the number input is the labelled control) → four-stage stepper with "what happens" note → chart → sample inspector → stage-dependent metric tiles → results table → bit-depth comparison → collapsible exact rules.
+- Chart: fixed ±5 V converter range (extended with a hatched "outside ADC range" band only when amplitude > 5 V); each stage adds one layer (curve, sample stems, level grid + snap to level + Δ bracket, codes under samples and on the level axis when ≤ 16 levels). Clicking a sample or a table row selects it.
+- Inspector chain: original value → quantized value and level number → binary code (shown as index = code₂) → error; values not reached yet are shown as "?".
+- Table shows only the columns already explained (no dash-filled columns); before sampling an explicit hint is shown instead.
+- Bit-depth comparison: the same signal is re-quantized with 1–12 bits via `simulateAdc`; shows the Δ/2 limit and the largest error among non-clipped samples, on a labelled log scale.
+- Stage titles lost their "1 ·" prefixes (numbers are in the stepper). New/changed keys added in uz/en/ru via `scripts/locale-keys.py`; unused `adc.reading` removed.
+
+### Verification
+- `npm test` 59 passed (new ADC test: stage-by-stage columns, arrow keys, real 4-bit Δ/2 = 0.3333 V in comparison; validation test now checks the pre-sampling hint). Translations 7 passed; typecheck, root and subpath builds passed.
+- Headless Chrome via DevTools protocol (clicks stages before capture): desktop 1440px uz stage 1 and en stage 4; mobile 390px ru stage 3. Fixed during inspection: false out-of-range band at 4 V, metrics shown before their stage, highlight band covering axis labels, mobile stepper overflow.
