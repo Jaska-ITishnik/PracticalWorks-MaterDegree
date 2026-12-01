@@ -75,7 +75,7 @@ it('preserves active text, merge cursor and decoder edits through locales and ro
   switchLanguage('ru');
   expect(screen.getByRole('alert').textContent).toContain('только 0 и 1');
   fireEvent.click(within(screen.getAllByRole('navigation')[0]).getByRole('link', { name: /^05 / }));
-  await screen.findByRole('heading', { name: 'Симулятор в разработке' });
+  await screen.findByRole('heading', { name: 'Эксперимент с кодом Хэмминга' });
   fireEvent.click(within(screen.getAllByRole('navigation')[0]).getByRole('link', { name: /^04 / }));
   expect(await screen.findByDisplayValue('x')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Восстановить закодированный поток' }));

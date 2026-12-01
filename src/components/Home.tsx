@@ -4,7 +4,6 @@ import type { Translate } from '../i18n';
 import { LabArt } from './LabArt';
 
 export function Home({ t }: { t: Translate }) {
-  const ready = labs.filter((lab) => lab.status === 'ready').length;
   const scrollToLabs = (event: React.MouseEvent) => {
     event.preventDefault();
     const target = document.getElementById('lab-grid');
@@ -44,7 +43,7 @@ export function Home({ t }: { t: Translate }) {
             <p className="eyebrow">{t('course')}</p>
             <h2 id="labs-heading">{t('labs')}</h2>
           </div>
-          <span className="count">{t('progress', { done: ready, total: labs.length })}</span>
+          <span className="count">{t('count', { count: labs.length })}</span>
         </div>
         <div className="lab-grid">
           {labs.map((lab) => (
@@ -59,7 +58,6 @@ export function Home({ t }: { t: Translate }) {
               <div className="card-body">
                 <div className="card-top">
                   <span className="lab-number">{t('lab', { number: lab.number })}</span>
-                  <StatusBadge status={lab.status} t={t} />
                 </div>
                 <h3>{t(`${lab.slug}.title`)}</h3>
                 <p>{t(`${lab.slug}.description`)}</p>
@@ -72,14 +70,5 @@ export function Home({ t }: { t: Translate }) {
         </div>
       </section>
     </>
-  );
-}
-
-export function StatusBadge({ status, t }: { status: 'ready' | 'soon'; t: Translate }) {
-  return (
-    <span className={`status-badge is-${status}`}>
-      <span aria-hidden="true">{status === 'ready' ? '●' : '◌'}</span>
-      {t(status)}
-    </span>
   );
 }

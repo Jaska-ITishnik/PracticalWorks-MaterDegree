@@ -13,6 +13,9 @@ import {
   type Translate,
 } from './i18n';
 import { AdcLab, initialAdcState } from './labs/AdcLab';
+import { AutomataLab, initialAutomataState } from './labs/AutomataLab';
+import { GrayLab, initialGrayState } from './labs/GrayLab';
+import { HammingLab, initialHammingState } from './labs/HammingLab';
 import { HuffmanLab, initialHuffmanState } from './labs/HuffmanLab';
 import { InformationLab, initialInformationState } from './labs/InformationLab';
 import { ShannonFanoLab, initialFanoState } from './labs/ShannonFanoLab';
@@ -23,6 +26,9 @@ export function App() {
   const [informationState, setInformationState] = useState(initialInformationState);
   const [fanoState, setFanoState] = useState(initialFanoState);
   const [huffmanState, setHuffmanState] = useState(initialHuffmanState);
+  const [hammingState, setHammingState] = useState(initialHammingState);
+  const [automataState, setAutomataState] = useState(initialAutomataState);
+  const [grayState, setGrayState] = useState(initialGrayState);
   const [language, setLanguage] = useState<Locale>(loadLocale);
   const [menu, setMenu] = useState(false);
   const location = useLocation();
@@ -63,7 +69,7 @@ export function App() {
     if (errors.length) throw new Error(errors.join('\n'));
   }
 
-  const simulators: Partial<Record<LabSlug, ReactNode>> = {
+  const simulators: Record<LabSlug, ReactNode> = {
     adc: <AdcLab state={adcState} setState={setAdcState} t={t} language={language} />,
     information: (
       <InformationLab
@@ -79,6 +85,11 @@ export function App() {
     huffman: (
       <HuffmanLab state={huffmanState} setState={setHuffmanState} t={t} language={language} />
     ),
+    hamming: (
+      <HammingLab state={hammingState} setState={setHammingState} t={t} language={language} />
+    ),
+    automata: <AutomataLab state={automataState} setState={setAutomataState} t={t} />,
+    gray: <GrayLab state={grayState} setState={setGrayState} t={t} />,
   };
 
   return (
@@ -124,12 +135,6 @@ export function App() {
             {labs.map((lab) => (
               <NavLink key={lab.slug} to={`/labs/${lab.slug}`} className={`accent-${lab.number}`}>
                 <span className="nav-number">{lab.number}</span> {t(`${lab.slug}.title`)}
-                {lab.status === 'soon' ? (
-                  <span className="nav-soon" title={t('soon')}>
-                    <span aria-hidden="true">◌</span>
-                    <span className="sr-only">{t('soon')}</span>
-                  </span>
-                ) : null}
               </NavLink>
             ))}
           </nav>

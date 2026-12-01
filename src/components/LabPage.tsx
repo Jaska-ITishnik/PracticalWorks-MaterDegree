@@ -2,14 +2,13 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { labs, type Lab } from '../content/labs';
 import type { Translate } from '../i18n';
-import { StatusBadge } from './Home';
 import { LabArt } from './LabArt';
 
 /**
  * Every lab page follows the same lesson order:
  * header → big idea (plain words + picture + key formula) → experiment → next lab.
  */
-export function LabPage({ lab, t, simulator }: { lab: Lab; t: Translate; simulator?: ReactNode }) {
+export function LabPage({ lab, t, simulator }: { lab: Lab; t: Translate; simulator: ReactNode }) {
   const index = labs.indexOf(lab);
   const previous = labs[index - 1];
   const next = labs[index + 1];
@@ -22,7 +21,6 @@ export function LabPage({ lab, t, simulator }: { lab: Lab; t: Translate; simulat
         <div className="lab-meta">
           <span className="eyebrow">{t('lab', { number: lab.number })}</span>
           <span className="pdf-ref">{t('source', { pages: lab.pages })}</span>
-          <StatusBadge status={lab.status} t={t} />
         </div>
         <h1>{t(`${lab.slug}.title`)}</h1>
         <p className="lead">{t(`${lab.slug}.description`)}</p>
@@ -38,15 +36,13 @@ export function LabPage({ lab, t, simulator }: { lab: Lab; t: Translate; simulat
               <li key={n}>{t(`${lab.slug}.learn${n}`)}</li>
             ))}
           </ol>
-          {simulator ? (
-            <a
-              className="button primary"
-              href={`#sim-${lab.slug}`}
-              onClick={jumpTo(`sim-${lab.slug}`)}
-            >
-              {t('tryIt')} <span aria-hidden="true">↓</span>
-            </a>
-          ) : null}
+          <a
+            className="button primary"
+            href={`#sim-${lab.slug}`}
+            onClick={jumpTo(`sim-${lab.slug}`)}
+          >
+            {t('tryIt')} <span aria-hidden="true">↓</span>
+          </a>
         </div>
         <figure className="lesson-figure">
           <LabArt slug={lab.slug} />
@@ -57,16 +53,9 @@ export function LabPage({ lab, t, simulator }: { lab: Lab; t: Translate; simulat
         </figure>
       </section>
 
-      {simulator ? (
-        <div className="simulator" id={`sim-${lab.slug}`} tabIndex={-1}>
-          {simulator}
-        </div>
-      ) : (
-        <section className="development panel">
-          <h2>{t('development')}</h2>
-          <p>{t('developmentText')}</p>
-        </section>
-      )}
+      <div className="simulator" id={`sim-${lab.slug}`} tabIndex={-1}>
+        {simulator}
+      </div>
 
       <nav className="lab-pagination" aria-label={t('labs')}>
         {previous ? (

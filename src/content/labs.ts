@@ -1,6 +1,5 @@
 /**
  * Course map. `formula` is mathematical notation and is intentionally not translated.
- * `status` reflects whether the lab has a real, tested simulator.
  */
 export const labs = [
   {
@@ -8,7 +7,6 @@ export const labs = [
     number: '01',
     pages: '1–6',
     icon: '∿',
-    status: 'ready',
     formula: 'N = 2ⁿ · Δ = (Vmax − Vmin) / (N − 1)',
   },
   {
@@ -16,7 +14,6 @@ export const labs = [
     number: '02',
     pages: '7–10',
     icon: 'H',
-    status: 'ready',
     formula: 'H = − Σ pᵢ · log₂ pᵢ [bit]',
   },
   {
@@ -24,7 +21,6 @@ export const labs = [
     number: '03',
     pages: '11–15',
     icon: '⑂',
-    status: 'ready',
     formula: 'L = Σ pᵢ · ℓᵢ ≥ H',
   },
   {
@@ -32,7 +28,6 @@ export const labs = [
     number: '04',
     pages: '16–22',
     icon: '⋈',
-    status: 'ready',
     formula: 'w = w₁ + w₂, w₁ ≤ w₂ ≤ wₖ',
   },
   {
@@ -40,7 +35,6 @@ export const labs = [
     number: '05',
     pages: '23–32',
     icon: '⊕',
-    status: 'soon',
     formula: '2ʳ ≥ m + r + 1',
   },
   {
@@ -48,7 +42,6 @@ export const labs = [
     number: '06',
     pages: '33–36',
     icon: '⇄',
-    status: 'soon',
     formula: 'δ(q, a) = q′',
   },
   {
@@ -56,7 +49,6 @@ export const labs = [
     number: '07',
     pages: '37–39',
     icon: '▧',
-    status: 'soon',
     formula: 'g = b ⊕ (b ≫ 1)',
   },
 ] as const;

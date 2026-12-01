@@ -26,7 +26,7 @@ Source: practical_tasks.pdf, 39 physical pages; printed numbering restarts per l
 ## Verification references
 - Python round: https://docs.python.org/3/library/functions.html#round
 - sklearn units: https://scikit-learn.org/stable/modules/generated/sklearn.metrics.mutual_info_score.html
-- Future regression tests must cite these discrepancy IDs and source presets. Practical works 1–4 render real calculations; labs 5–7 remain introductions.
+- Regression tests cite these discrepancy IDs and source presets. All seven practical works render real, tested calculations.
 
 ## ADC implementation traceability
 `src/algorithms/adc.ts` and `tests/adc.test.ts` implement and verify ADC-01. `pdfExample()` reproduces 0,1,3,3,3,1 with 4-bit codes and null times. `quantize()` independently uses fixed -5…+5 V endpoint-inclusive levels; it does not pretend the PDF integers are its output. The source quantization diagram informed the staged SVG, not its numeric parameters. Generated sine/triangle presets, bipolar range, one-second window and parameter limits are explicitly defined teaching additions. The triangle is not band-limited; no finite sample rate preserves its entire harmonic spectrum. `tests/adc-ui.test.tsx` verifies active locale switching, validation and PDF separation. `docs/PROJECT_PLAN.md` records browser verification limits.
@@ -51,3 +51,19 @@ Source: practical_tasks.pdf, 39 physical pages; printed numbering restarts per l
 - HUF-01: 140 payload bits become 18 packed bytes. Implemented code-point IHLB format adds 95 metadata bytes and includes 4 padding bits, total113 bytes. The earlier83-byte estimate refers to the separate byte-symbol format and is not the implemented total.
 - Consistent Unicode policy requested by user: code points like Shannon–Fano rather than the source byte assumption. Table entries therefore use u32 code point/u32 frequency. Original UTF-8 size shown separately.
 - src/algorithms/huffman.ts and tests/huffman.test.ts verify source totals, tree/prefix/weight invariants, ties, Unicode/edge cases and exact serialized storage. tests/huffman-ui.test.tsx verifies steps, decoding, localized active-state persistence and comparison.
+
+## Hamming implementation traceability
+- Physical p.23–24: “habr”, 16-bit information words, parity bits at 1, 2, 4, 8, 16 (r = 5, n = 21). Physical p.25: coverage table (bit 12 checked by 4 and 8) and even-parity rule. Physical p.26: error in bit 11, mismatching checks 1 + 2 + 8 = 11. Physical pp.26–32: Python with CHUNK_LENGTH = 8.
+- HAM-01 verified in detail: the PDF images use 01000100 00111101 / 00111110 01001000 (hex 68 61 62 72 read as decimal). Running the PDF’s own algorithm on those wrong bits reproduces the printed codeword 100110000100 001011101, so the encoding procedure is right and only the character-to-binary step is wrong. With correct bytes the PDF algorithm gives ha → 010111011000011100001 and br → 000111010010011010010; `tests/hamming.test.ts` checks both values and the PDF’s printed word.
+- `src/algorithms/hamming.ts`: r from 2^r ≥ m + r + 1 (m = 4/8/16 in the UI → n = 7/12/21); even parity; syndrome = sum of disagreeing check positions; status clean / corrected / outside (syndrome > n, possible for m = 8). Text mode uses UTF-8 (HAM-02), max 64 bytes, zero-pads the final block and removes padding by original bit length; invalid UTF-8 after uncorrected errors decodes to U+FFFD.
+- HAM-02 behaviour is shown, not hidden: the UI compares the decoder’s single-error assumption with the actually flipped positions and reports miscorrection, out-of-range syndrome or cancelled errors. Tests: exhaustive single-error recovery for every 4- and 8-bit word, sampled 16-bit words, all double errors for (7,4).
+- The PDF’s random error injection (set_errors) is replaced by a deterministic per-block error position so results are reproducible in class.
+
+## Finite automata implementation traceability
+- Physical p.33–34 example 1 (ends with 1): traces for 101101 (accepted) and 101100 (rejected) reproduced exactly. Physical p.34–35 example 2 (even number of 1s) with corrected 110100 trace (DFA-02). Physical p.35 assignment (starts with 1, string 1010110) implemented as a separate three-state machine with trap state q2; physical p.35–36 Python is the ends-with-1 machine (DFA-01). The UI compares both machines on the same input.
+- `src/algorithms/automata.ts`; `tests/automata.test.ts` checks every machine against its plain-language predicate for all 8191 strings of length ≤ 12, completeness of δ, the PDF traces, the empty string and invalid input. Input limit 32 symbols.
+
+## Gray code implementation traceability
+- Physical p.37: definition and order-2 sequence; reflection proof (G(n) = 0·G(n−1), 1·reverse(G(n−1))). Physical p.38: order-3 sequence and G(4) = 6; XOR bit rule. Physical p.38–39: Python generator (GRAY-01 order-0 convention documented in the UI; construction uses orders 1–6, converter 1–10 bits).
+- `src/algorithms/gray.ts`: reflection stages, g = b ⊕ (b ≫ 1), inverse by prefix XOR, XOR ladders for teaching. `tests/gray.test.ts` checks PDF sequences, uniqueness, one-bit (cyclic) adjacency, equality of reflection and XOR formula, inverse, G(4) = 6 and validation for n = 1…10.
+- The comparison table with ordinary binary (bits changed per step) and the sensor explanation are teaching additions supported by the PDF’s application list (p.38, item 3).

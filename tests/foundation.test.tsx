@@ -20,11 +20,10 @@ const mount = () =>
   );
 const nav = () => within(screen.getAllByRole('navigation')[0]);
 describe('foundation interactions', () => {
-  it('shows the course map with honest status for all seven labs', () => {
+  it('shows the course map with all seven labs', () => {
     mount();
     expect(screen.getAllByText('Mavzuni ochish').length).toBe(7);
-    expect(screen.getByText('4/7 simulyator tayyor')).toBeTruthy();
-    expect(screen.getAllByText('Ishlab chiqilmoqda').length).toBeGreaterThanOrEqual(3);
+    expect(screen.getByText('7 ta amaliy ish')).toBeTruthy();
   });
   it('opens every lab with a lesson introduction before the experiment', async () => {
     mount();
@@ -46,10 +45,12 @@ describe('foundation interactions', () => {
         expect(
           screen.getByRole('heading', { name: 'Xaffman: eng kichiklarni birlashtirish' }),
         ).toBeTruthy();
-      else {
-        expect(screen.getByRole('heading', { name: 'Simulyator ishlab chiqilmoqda' })).toBeTruthy();
-        expect(screen.queryByText('Tajribani boshlash')).toBeNull();
-      }
+      else if (lab.slug === 'hamming')
+        expect(screen.getByRole('heading', { name: 'Xemming kodi tajribasi' })).toBeTruthy();
+      else if (lab.slug === 'automata')
+        expect(screen.getByRole('heading', { name: 'Chekli avtomat simulyatori' })).toBeTruthy();
+      else expect(screen.getByRole('heading', { name: 'Grey kodi tadqiqotchisi' })).toBeTruthy();
+      expect(screen.getByText('Tajribani boshlash')).toBeTruthy();
       expect(window.location.hash).toBe('#/labs/' + lab.slug);
     }
   });

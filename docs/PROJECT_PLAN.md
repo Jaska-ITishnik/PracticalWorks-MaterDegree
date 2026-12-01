@@ -7,15 +7,15 @@ Frontend-only React, TypeScript and Vite; hash routes; Uzbek Latin (default), En
 | Milestone | Deliverables | Acceptance and verification | Status |
 |---|---|---|---|
 | M0 Source baseline | Physical page map, discrepancies, corrected fixtures | All 39 PDF pages reviewed; important image formulas and diagrams inspected; corrected reference calculations recorded | Source review complete |
-| M1 Foundation | Shell, home, seven routes, responsive tokens, localization, safe storage | All routes work on desktop/mobile; all three locales complete; interpolation checked; route/state preserved; typecheck and root/subpath builds pass | Implemented; automated checks passed; visual browser verification pending |
-| M2 ADC and information | Pure calculations, traces, visualizations and translated teaching content | ADC rounding/clipping and entropy/MI fixtures, boundaries, invalid inputs, language changes mid-step pass | ADC and information lab implemented; automated checks passed; browser QA pending |
-| M3 Coding | Shannon–Fano and Huffman trees, decoding, comparison and serializer | Prefix-free round trips; deterministic ties; 2.75-bit and 140-bit fixtures; exact metadata/padding accounting; malformed streams rejected | Shannon–Fano, Huffman, comparison and serializer implemented; automated checks passed; browser QA pending |
-| M4 Hamming | Parity matrix, error injection, syndrome, corrected habr example | Exhaustive four-bit single-error recovery; 8/16-bit cases; padding; honest multiple-error limitations | Pending |
-| M5 Automata and Gray | Three DFAs, transitions, reflection and conversions | Exhaustive short-string predicates; corrected 110100 trace; Gray uniqueness/adjacency/inverse properties | Pending |
-| M6 Release readiness | Accessibility/content review and deployment instructions | Full tests, locale checks, root/subpath builds, keyboard/mobile/reduced-motion checks; no fake outputs or missing translations | Pending |
+| M1 Foundation | Shell, home, seven routes, responsive tokens, localization, safe storage | All routes work on desktop/mobile; all three locales complete; interpolation checked; route/state preserved; typecheck and root/subpath builds pass | Implemented and redesigned (Phase A); automated checks passed; desktop/mobile headless-Chrome screenshots inspected; manual real-browser keyboard pass pending |
+| M2 ADC and information | Pure calculations, traces, visualizations and translated teaching content | ADC rounding/clipping and entropy/MI fixtures, boundaries, invalid inputs, language changes mid-step pass | Implemented; ADC interior redesigned (Phase B); information interior redesign pending; automated checks passed |
+| M3 Coding | Shannon–Fano and Huffman trees, decoding, comparison and serializer | Prefix-free round trips; deterministic ties; 2.75-bit and 140-bit fixtures; exact metadata/padding accounting; malformed streams rejected | Implemented; automated checks passed; interior redesign (Phase B) pending |
+| M4 Hamming | Parity matrix, error injection, syndrome, corrected habr example | Exhaustive four-bit single-error recovery; 8/16-bit cases; padding; honest multiple-error limitations | Implemented 2026-12-01 on the new lesson layout; automated checks passed; desktop/mobile screenshots inspected |
+| M5 Automata and Gray | Three DFAs, transitions, reflection and conversions | Exhaustive short-string predicates; corrected 110100 trace; Gray uniqueness/adjacency/inverse properties | Implemented 2026-12-01 on the new lesson layout; automated checks passed; desktop/mobile screenshots inspected |
+| M6 Release readiness | Accessibility/content review and deployment instructions | Full tests, locale checks, root/subpath builds, keyboard/mobile/reduced-motion checks; no fake outputs or missing translations | In progress: CI tests + automatic Netlify deploy, docs updated. Remaining: manual keyboard/screen-reader and reduced-motion pass in a real browser; Phase B redesign of labs 2–4 |
 
-## Foundation boundaries
-Labs 1–4 have interactive calculations; labs 5–7 are explicitly under development. Existing src/algorithms/index.ts is an unverified draft from the interrupted implementation, is not imported by the UI, and must be audited against the approved plan before M2–M5. Browser acceptance for M2 remains pending.
+## Current boundaries
+All seven practical works have tested, interactive simulators in uz/en/ru. Labs 1 and 5–7 use the new guided lesson layout; labs 2–4 still use their first-generation interiors inside the new page shell (Phase B pending). The unverified legacy draft `src/algorithms/index.ts` was never imported and has been deleted (2026-12-01).
 
 ## Algorithm conventions for later milestones
 ADC: 1–12 bits, endpoint-inclusive voltage levels, explicit clipping, midpoint-up default and ties-to-even comparison. Entropy/MI: bits by default, nats conversion, zero contributions and strict validation. Shannon–Fano: sorted descending weights, code-point tie order, earliest balanced split, single symbol 0. Huffman: Unicode code points matching Shannon–Fano, deterministic min-weight queue, left 0/right 1; storage 15-byte header + 8 bytes per code-point/frequency entry + ceil(payload bits/8). UTF-8 byte length is a separate baseline. Hamming: even parity, 4/8/16 data bits, r derived from 2^r >= m+r+1, UTF-8 and original-length padding. DFA: starts-with-1, ends-with-1, even parity. Gray: reflected binary code, widths 1–10, XOR conversion/inverse.
@@ -35,7 +35,7 @@ Foundation checks are recorded after execution below. Installation, tests and bu
 - Git: directory is not a Git repository; no commits, remotes, push or deployment performed.
 
 ### Next work
-First perform desktop/mobile browser QA when the connection is available. M2 implementation and automated checks are finished; complete browser QA when the connection is available. M3 implementation and automated checks are finished; begin M4 only when requested. Do not import the legacy algorithm draft without audit and algorithm regression tests. M2–M6 remain pending.
+Phase B: redesign the interiors of lab 2 (information), lab 3 (Shannon–Fano) and lab 4 (Huffman) with the shared LabKit. Then a manual real-browser keyboard, screen-reader and reduced-motion pass (M6).
 
 ## Practical work 1 — ADC implementation
 - Added pure `src/algorithms/adc.ts`, controlled `src/labs/AdcLab.tsx`, and presentation-only `src/labs/AdcChart.tsx`. The legacy algorithm draft remains disconnected.
@@ -166,3 +166,18 @@ User requested that pushes to GitHub update the live site. Previously the site w
 - Added `.github/workflows/deploy.yml`: on push to master (or manual run): Node 24, `npm ci`, typecheck, tests, translation check, build, then `netlify-cli@27.20.1 deploy --prod --no-build --dir dist` to site b037d7b0-…. Nothing deploys if a check fails; concurrent runs are cancelled in favour of the newest push. Commit message is passed via env var (no script injection). Each Netlify deploy message records the commit SHA, which ties the live site to a source revision.
 - Requires repository secret NETLIFY_AUTH_TOKEN, created by the user (never stored in the repository).
 - README deployment section rewritten; stale notes/publication/browser-status lines removed.
+
+## Phase C — labs 5–7 implemented — 2026-12-01
+- Lab 5 Hamming (`src/algorithms/hamming.ts`, `src/labs/HammingLab.tsx`): block mode with four guided stages (r from 2^r ≥ m + r + 1 with the passing and failing inequality; parity positions; coverage matrix with clickable rows; click-to-flip error injection, received vs recomputed checks, syndrome sum, verdict that compares the decoder's single-error assumption with the real flipped positions); m = 4/8/16; presets corrected “ha”, 1011, “h”; PDF bit-11 button. Text mode: UTF-8 ≤ 64 bytes, padding shown, deterministic error position per block, decoded text with and without correction.
+- Lab 6 Finite automata (`automata.ts`, `AutomataLab.tsx`): three machines (ends with 1 = PDF example 1 and PDF Python, even number of 1s = example 2, starts with 1 = assignment with trap state). SVG state diagram with active state and last edge, input tape with read head, back/next/read-all and ←/→ keys, path, transition table with "what the state remembers", accept/reject verdict, starts-vs-ends comparison, DFA-01/02 corrections.
+- Lab 7 Gray code (`gray.ts`, `GrayLab.tsx`): reflection stepper for n = 1–6 (copy with 0, mirror with 1), binary vs Gray table with changed bits highlighted, converter 1–10 bits with XOR ladders both ways, PDF G(4) = 6 preset, GRAY-01 note.
+- All three use the LabKit layout; 165 new keys per locale (uz/en/ru); Russian number phrases written as "кодов: N" to avoid wrong plural agreement.
+- Since every lab now has a simulator, the "Ready / In progress" badges, progress counter and "in development" panel were removed with their keys. Legacy `src/algorithms/index.ts` deleted (never imported).
+
+## Phase D — documentation and final checks — 2026-12-01
+- README rewritten (lesson structure, table of all seven labs, project layout); source notes extended with traceability for labs 5–7 and the HAM-01 finding that the PDF algorithm is right but its character bits are wrong; milestone table and boundaries updated; GitHub Actions bumped to checkout@v5 / setup-node@v5 (Node 20 deprecation warning).
+
+### Verification
+- `npm test`: 92 passed in 14 files (new: 25 algorithm tests for Hamming/automata/Gray incl. exhaustive single-error recovery for all 4- and 8-bit words, all strings ≤ 12 symbols for each DFA, orders 1–10 for Gray; 8 UI tests incl. language switching of dynamic verdicts and validation). `npm run check:translations` 7 passed. Typecheck, Prettier check, `npm run build`, `npm run build:subpath` passed; `npm audit --omit=dev` 0 vulnerabilities.
+- Headless Chrome (DevTools protocol, clicking through stages): Hamming desktop en and mobile uz, automata desktop en/uz/ru, Gray desktop ru and mobile uz, home mobile en. Fixed during inspection: clipped self-loops in the 3-state diagram, lowercase sentence join in the step note, Russian plural agreement, stretched segmented controls.
+- Not yet done: manual keyboard / screen-reader pass and reduced-motion check in a real browser; on phones wide tables (e.g. Gray, syndrome) scroll horizontally inside their panel.

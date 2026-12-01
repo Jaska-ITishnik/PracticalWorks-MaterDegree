@@ -376,11 +376,6 @@ p {
   background: var(--accent);
   color: #fff;
 }
-.nav-soon {
-  margin-left: auto;
-  color: var(--muted);
-  font-size: 14px;
-}
 .nav-label {
   margin: 22px 12px 8px;
   font-size: 13px;
@@ -581,25 +576,6 @@ footer {
   color: var(--accent-ink);
   font-weight: 700;
   font-size: 16px;
-}
-
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.status-badge.is-ready {
-  background: var(--brand-soft);
-  color: var(--brand-ink);
-}
-.status-badge.is-soon {
-  background: var(--warn-soft);
-  color: var(--warn);
 }
 
 /* ---------- Illustrations ---------- */
@@ -821,15 +797,6 @@ footer {
 }
 .simulator:focus {
   outline: none;
-}
-.development {
-  border-style: dashed;
-  background: var(--surface-2);
-  box-shadow: none;
-}
-.development h2::before {
-  content: '◌ ';
-  color: var(--warn);
 }
 
 .lab-pagination {
