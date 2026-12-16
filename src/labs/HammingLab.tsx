@@ -12,7 +12,16 @@ import {
   textToBits,
   type DataLength,
 } from '../algorithms/hamming';
-import { Callout, Details, Metrics, StageNote, Stepper } from '../components/lab/LabKit';
+import {
+  Callout,
+  Details,
+  Metrics,
+  StageNote,
+  Stepper,
+  WorkedCalc,
+  WorkLines,
+  type CalcStep,
+} from '../components/lab/LabKit';
 import type { Locale, Translate } from '../i18n';
 
 export type HammingState = {
@@ -432,6 +441,13 @@ function BlockMode({ state, update, t, format }: ModeProps) {
             </>
           ) : null}
 
+          {stage !== 1 ? (
+            <WorkedCalc
+              title={t('calcTitle')}
+              steps={hammingSteps({ stage, shape, encoded, received, decoded, t, format })}
+            />
+          ) : null}
+
           <Metrics
             label={t('ham.codeword', { n: shape.n })}
             items={[
@@ -690,4 +706,79 @@ function Word({ bits, parity, flipped }: { bits: string; parity: number[]; flipp
       ))}
     </code>
   );
+}
+
+/** Worked arithmetic for the current stage: redundancy (0), parity bits (2), checks and syndrome (3). */
+function hammingSteps({
+  stage,
+  shape,
+  encoded,
+  received,
+  decoded,
+  t,
+  format,
+}: {
+  stage: number;
+  shape: ReturnType<typeof layout>;
+  encoded: ReturnType<typeof encodeBlock>;
+  received: string;
+  decoded: ReturnType<typeof decodeBlock> | null;
+  t: Translate;
+  format: (n: number, digits?: number) => string;
+}): CalcStep[] {
+  if (stage === 0)
+    return [
+      {
+        title: t('ham.c.redundancy'),
+        formula: 'r / n = r / (m + r)',
+        work: `${shape.r} / (${shape.m} + ${shape.r}) = ${shape.r} / ${shape.n}`,
+        result: `${format((100 * shape.r) / shape.n)} %`,
+        note: t('ham.c.redundancyNote'),
+      },
+    ];
+  if (stage === 2)
+    return [
+      {
+        title: t('ham.c.parity'),
+        formula: t('ham.c.parityFormula'),
+        work: (
+          <WorkLines
+            lines={encoded.parity.map((p) => {
+              const bits = p.covered.map((i) => encoded.codeword[i - 1]);
+              const count = t(p.ones % 2 ? 'ham.c.odd' : 'ham.c.even', { ones: p.ones });
+              return `p${p.position} (${p.covered.join(', ')}): ${bits.join(' ⊕ ')} = ${p.value}   · ${count}`;
+            })}
+          />
+        ),
+        note: t('ham.c.parityNote'),
+      },
+    ];
+  if (stage !== 3 || !decoded) return [];
+  const failed = decoded.checks.filter((c) => c.mismatch).map((c) => c.position);
+  return [
+    {
+      title: t('ham.c.check'),
+      formula: t('ham.c.checkFormula'),
+      work: (
+        <WorkLines
+          lines={decoded.checks.map((c) => {
+            const data = coverage(c.position, shape.n)
+              .filter((i) => i !== c.position)
+              .map((i) => received[i - 1]);
+            const value = c.mismatch ? 1 : 0;
+            return `s${c.position} = ${[String(c.received), ...data].join(' ⊕ ')} = ${value} ${value ? '✗' : '✓'}`;
+          })}
+        />
+      ),
+    },
+    {
+      title: t('ham.c.syndrome'),
+      formula: t('ham.c.syndromeFormula'),
+      work: failed.length
+        ? `S = ${failed.join(' + ')} = ${decoded.syndrome} = ${decoded.syndrome.toString(2)}₂`
+        : 'S = 0',
+      result: decoded.syndrome ? `S = ${decoded.syndrome}` : t('ham.c.syndromeZero'),
+      note: decoded.syndrome ? t('ham.c.syndromeNote') : undefined,
+    },
+  ];
 }

@@ -7,7 +7,7 @@ import {
   reflectionStages,
   toGrayLadder,
 } from '../algorithms/gray';
-import { Callout, Details, StageNote, Stepper } from '../components/lab/LabKit';
+import { Callout, Details, StageNote, Stepper, WorkedCalc, WorkLines } from '../components/lab/LabKit';
 import type { Translate } from '../i18n';
 
 export type GrayState = {
@@ -269,6 +269,42 @@ function Converter({
                 G({value}) = {parseInt(forward.gray, 2)} = <code>{forward.gray}</code>₂
               </p>
             </div>
+          ) : null}
+          {forward ? (
+            <WorkedCalc
+              title={t('gray.c.toTitle')}
+              steps={[
+                {
+                  title: t('gray.c.binary'),
+                  work: `${value} = ${powerSum(forward.binary)}`,
+                  result: `b = ${forward.binary}₂`,
+                },
+                {
+                  title: t('gray.c.shift'),
+                  formula: 'b ≫ 1',
+                  work: `${forward.binary} ≫ 1 = ${forward.shifted}₂ = ${value >> 1}`,
+                  note: t('gray.c.shiftNote'),
+                },
+                {
+                  title: t('gray.c.xor'),
+                  formula: 'gᵢ = bᵢ ⊕ (b ≫ 1)ᵢ',
+                  work: (
+                    <WorkLines
+                      lines={[...forward.binary].map(
+                        (b, i) =>
+                          `${t('gray.c.bit', { i: i + 1 })}: ${b} ⊕ ${forward.shifted[i]} = ${forward.gray[i]}`,
+                      )}
+                    />
+                  ),
+                  note: t('gray.c.xorNote'),
+                },
+                {
+                  title: t('gray.c.result'),
+                  work: `${forward.gray}₂ = ${powerSum(forward.gray)}`,
+                  result: `G(${value}) = ${parseInt(forward.gray, 2)}`,
+                },
+              ]}
+            />
           ) : (
             <Callout tone="error" role="alert">
               {widthOk ? t('gray.invalid', { max }) : t('gray.widthInvalid', { max: maxOrder })}
@@ -296,6 +332,40 @@ function Converter({
                 <code>{backward.gray}</code> → <code>{backward.binary}</code>₂ = {backward.value}
               </p>
             </div>
+          ) : null}
+          {backward ? (
+            <WorkedCalc
+              title={t('gray.c.fromTitle')}
+              steps={[
+                {
+                  title: t('gray.c.first'),
+                  formula: 'b₁ = g₁',
+                  result: `b₁ = ${backward.binary[0]}`,
+                },
+                ...(backward.gray.length > 1
+                  ? [
+                      {
+                        title: t('gray.c.next'),
+                        formula: 'bᵢ = bᵢ₋₁ ⊕ gᵢ',
+                        work: (
+                          <WorkLines
+                            lines={[...backward.gray].slice(1).map(
+                              (g, k) =>
+                                `${t('gray.c.bit', { i: k + 2 })}: ${backward.binary[k]} ⊕ ${g} = ${backward.binary[k + 1]}`,
+                            )}
+                          />
+                        ),
+                        note: t('gray.c.nextNote'),
+                      },
+                    ]
+                  : []),
+                {
+                  title: t('gray.c.result'),
+                  work: `${backward.binary}₂ = ${powerSum(backward.binary)}`,
+                  result: `b = ${backward.value}`,
+                },
+              ]}
+            />
           ) : (
             <Callout tone="error" role="alert">
               {widthOk
@@ -333,4 +403,9 @@ function LadderRow({
       <span className="ladder-label">{label}</span>
     </div>
   );
+}
+
+/** "101" → "1·4 + 0·2 + 1·1": every bit times its weight. */
+function powerSum(word: string) {
+  return [...word].map((c, i) => `${c}·${2 ** (word.length - 1 - i)}`).join(' + ');
 }

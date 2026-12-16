@@ -8,7 +8,15 @@ import {
   validateAdc,
   type AdcConfig,
 } from '../algorithms/adc';
-import { Callout, Details, Metrics, StageNote, Stepper } from '../components/lab/LabKit';
+import {
+  Callout,
+  Details,
+  Metrics,
+  StageNote,
+  Stepper,
+  WorkedCalc,
+  type CalcStep,
+} from '../components/lab/LabKit';
 import type { Locale, Translate, TranslationKey } from '../i18n';
 import { AdcChart, type Level } from './AdcChart';
 
@@ -338,6 +346,25 @@ export function AdcLab({
         )}
       </div>
 
+      {/* 2b · Worked calculation for the selected sample */}
+      {valid && visible && row ? (
+        <WorkedCalc
+          title={t('calcTitle')}
+          intro={t('adc.c.intro', { n: selected + 1 })}
+          steps={adcSteps({
+            row,
+            index: selected,
+            stage,
+            pdf,
+            config,
+            levels: pdf ? 16 : (result?.levels ?? 0),
+            step: pdf ? 1 : (result?.step ?? 1),
+            t,
+            format,
+          })}
+        />
+      ) : null}
+
       {/* 3 · Results table */}
       {valid ? (
         visible ? (
@@ -437,4 +464,148 @@ export function AdcLab({
 function logWidth(value: number) {
   const ratio = (Math.log10(Math.max(value, 1e-4)) + 4) / 5;
   return `${Math.max(2, Math.min(100, ratio * 100))}%`;
+}
+
+type Sample = ReturnType<typeof pdfExample>[number];
+
+/** Worked calculation for one sample. Every number comes from the same quantizer the table uses. */
+function adcSteps({
+  row,
+  index,
+  stage,
+  pdf,
+  config,
+  levels,
+  step,
+  t,
+  format,
+}: {
+  row: Sample;
+  index: number;
+  stage: number;
+  pdf: boolean;
+  config: AdcConfig;
+  levels: number;
+  step: number;
+  t: Translate;
+  format: (n: number, digits?: number) => string;
+}): CalcStep[] {
+  const f = (n: number, d = 4) => format(n, d);
+  const p = (n: number, d = 4) => (n < 0 ? `(${f(n, d)})` : f(n, d));
+  const V = (n: number, d = 4) => t('adc.unitV', { value: f(n, d) });
+  const half = f(0.5);
+  const bits = pdf ? 4 : config.bits;
+  const steps: CalcStep[] = [];
+
+  if (pdf) {
+    steps.push({ title: t('adc.c.value'), result: `x = ${V(row.value)}` });
+  } else {
+    const time = row.time ?? 0;
+    const tri = config.wave === 'triangle';
+    steps.push({
+      title: t('adc.c.time'),
+      formula: 't = i / fs',
+      work: `t = ${index} / ${config.sampling}`,
+      result: `t = ${t('unit.s', { value: f(time) })}`,
+      note: t('adc.c.timeNote'),
+    });
+    steps.push({
+      title: t('adc.c.value'),
+      formula: tri ? 'x = A · (2/π) · arcsin(sin(2π · f · t))' : 'x = A · sin(2π · f · t)',
+      work: tri
+        ? `x = ${f(config.amplitude)} · (2/π) · arcsin(sin(2π · ${f(config.frequency)} · ${f(time)}))`
+        : `x = ${f(config.amplitude)} · sin(2π · ${f(config.frequency)} · ${f(time)})`,
+      result: `x = ${V(row.value)}`,
+    });
+  }
+  if (stage < 2) return steps;
+
+  if (pdf) {
+    steps.push({
+      title: t('adc.c.pdfRound'),
+      formula: `q = ⌊x + ${half}⌋`,
+      work: `q = ⌊${f(row.value)} + ${half}⌋ = ⌊${f(row.value + 0.5)}⌋`,
+      result: `q = ${V(row.quantized)}`,
+      note: t('adc.c.pdfRoundNote'),
+    });
+  } else {
+    const bounded = Math.max(-5, Math.min(5, row.value));
+    const position = (bounded + 5) / step;
+    const low = Math.floor(position + 1e-9);
+    steps.push({
+      title: t('adc.c.levels'),
+      formula: 'N = 2ᵇ',
+      work: (
+        <>
+          N = 2<sup>{bits}</sup>
+        </>
+      ),
+      result: `N = ${f(levels)}`,
+      note: t('adc.c.levelsNote'),
+    });
+    steps.push({
+      title: t('adc.c.step'),
+      formula: 'Δ = (Vmax − Vmin) / (N − 1)',
+      work: `Δ = (5 − (−5)) / (${levels} − 1) = 10 / ${levels - 1}`,
+      result: `Δ = ${V(step, 5)}`,
+      note: t('adc.c.stepNote'),
+    });
+    steps.push({
+      title: t('adc.c.range'),
+      formula: 'x′ = min(5, max(−5, x))',
+      result: row.clipped
+        ? t('adc.c.outRange', { x: f(row.value), c: f(bounded) })
+        : t('adc.c.inRange', { x: f(row.value) }),
+    });
+    steps.push({
+      title: t('adc.c.index'),
+      formula: `k = ⌊(x′ + 5) / Δ + ${half}⌋`,
+      work: `k = ⌊(${f(bounded)} + 5) / ${f(step, 5)} + ${half}⌋ = ⌊${f(position)} + ${half}⌋`,
+      result: `k = ${row.index}`,
+      note:
+        low + 1 > levels - 1 || Math.abs(position - low) <= 1e-9
+          ? undefined
+          : t(Math.abs(position - low - 0.5) <= 1e-9 ? 'adc.c.indexHalf' : 'adc.c.indexNote', {
+              low,
+              high: low + 1,
+              index: row.index,
+            }),
+    });
+  }
+  steps.push({
+    title: t('adc.c.quant'),
+    formula: pdf ? undefined : 'q = −5 + k · Δ',
+    work: pdf ? undefined : `q = −5 + ${row.index} · ${f(step, 5)}`,
+    result: `q = ${V(row.quantized)}`,
+  });
+  steps.push({
+    title: t('adc.c.error'),
+    formula: 'e = q − x',
+    work: `e = ${f(row.quantized)} − ${p(row.value)}`,
+    result: `e = ${V(row.error)}`,
+    note: row.clipped
+      ? t('adc.c.errorClip')
+      : t('adc.c.errorNote', { abs: f(Math.abs(row.error)), half: f(step / 2) }),
+  });
+  if (stage < 3) return steps;
+
+  const weights = Array.from({ length: bits }, (_, i) => 2 ** (bits - 1 - i));
+  steps.push({
+    title: t('adc.c.code'),
+    formula: `k → ${t('code.c.payloadUnit', { value: bits })}`,
+    work: `${row.index} = ${weights.map((w, i) => `${row.code[i]}·${w}`).join(' + ')}`,
+    result: `${row.code}₂`,
+    note: t('adc.c.codeNote', { weights: weights.join(', ') }),
+  });
+  if (!pdf) {
+    const total = config.sampling * bits;
+    steps.push({
+      title: t('adc.c.total'),
+      formula: 'fs × b',
+      work: `${config.sampling} × ${bits}`,
+      result: t('code.c.payloadUnit', { value: f(total) }),
+      note: t('adc.c.totalNote', { bytes: f(total / 8, 3) }),
+    });
+  }
+  return steps;
 }

@@ -10,6 +10,8 @@ import {
 import { buildShannonFano } from '../algorithms/shannonFano';
 import type { Locale, TranslationKey } from '../i18n';
 import { HuffmanForest } from './HuffmanForest';
+import { WorkedCalc, WorkLines, type CalcStep } from '../components/lab/LabKit';
+import { codeSteps } from './codeCalc';
 export type HuffmanState = { text: string; step: number; bits: string | null };
 export const initialHuffmanState: HuffmanState = { text: 'hello huffman', step: 0, bits: null };
 type T = (key: TranslationKey, params?: Record<string, string | number>) => string;
@@ -206,6 +208,31 @@ export function HuffmanLab({
                 <p>{t('sf.average', { value: fmt(r.average) })}</p>
                 <p>{t('sf.payload', { value: r.payloadBits })}</p>
               </div>
+              <WorkedCalc
+                title={t('calcTitle')}
+                steps={codeSteps({
+                  rows: r.rows,
+                  symbolCount: r.symbolCount,
+                  entropy: r.entropy,
+                  average: r.average,
+                  payloadBits: r.payloadBits,
+                  t,
+                  language,
+                  construction: {
+                    title: t('code.c.merges'),
+                    formula: 'w = w₁ + w₂',
+                    work: (
+                      <WorkLines
+                        lines={r.steps.map(
+                          (e, i) =>
+                            `${i + 1}) ${describe(e.left)} + ${describe(e.right)}  →  ${e.left.weight} + ${e.right.weight} = ${e.parent.weight}`,
+                        )}
+                      />
+                    ),
+                    note: t('code.c.mergesNote'),
+                  },
+                })}
+              />
               <h3>{t('sf.encoded')}</h3>
               <pre className="fano-bitstream">{r.encoded}</pre>
               <label className="fano-input">
@@ -244,6 +271,10 @@ export function HuffmanLab({
                     total: computation.storage!.totalBytes,
                   })}
                 </p>
+                <WorkedCalc
+                  title={`${t('calcTitle')} · ${t('hf.storage')}`}
+                  steps={storageSteps(computation.storage!, r.rows.length, t, language)}
+                />
                 <p>{t('hf.warning')}</p>
               </section>
               <h3>{t('hf.compare')}</h3>
@@ -261,4 +292,47 @@ export function HuffmanLab({
       )}
     </section>
   );
+}
+
+/** Storage arithmetic of the IHLB file: header + table + packed payload. */
+function storageSteps(
+  storage: ReturnType<typeof serializeHuffman>,
+  symbols: number,
+  t: T,
+  language: Locale,
+): CalcStep[] {
+  const f = (n: number) =>
+    new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(n);
+  const bytes = (value: number) => t('unit.bytes', { value });
+  const bits = storage.payloadBytes * 8 - storage.paddingBits;
+  const original = storage.originalUtf8Bytes;
+  return [
+    {
+      title: t('hf.c.meta'),
+      formula: '15 + 8 · K',
+      work: `15 + 8 · ${symbols}`,
+      result: bytes(storage.metadataBytes),
+      note: t('hf.c.metaNote'),
+    },
+    {
+      title: t('hf.c.bytes'),
+      formula: t('hf.c.bytesFormula'),
+      work: `⌈${bits} / 8⌉`,
+      result: bytes(storage.payloadBytes),
+      note: t('hf.c.bytesNote', { padding: storage.paddingBits }),
+    },
+    {
+      title: t('hf.c.total'),
+      formula: t('hf.c.totalFormula'),
+      work: `${storage.metadataBytes} + ${storage.payloadBytes}`,
+      result: bytes(storage.totalBytes),
+      note:
+        storage.totalBytes < original
+          ? t('hf.c.smaller', {
+              original,
+              percent: f((100 * (original - storage.totalBytes)) / original),
+            })
+          : t('hf.c.larger', { original }),
+    },
+  ];
 }

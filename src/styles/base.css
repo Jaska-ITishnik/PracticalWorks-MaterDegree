@@ -959,3 +959,60 @@ select {
   background: var(--surface);
   color: var(--ink);
 }
+
+/* ---------- Why this topic matters (top of every lab) ---------- */
+.motivation {
+  margin-bottom: 24px;
+}
+.motivation > h2 {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  margin: 0 0 12px;
+}
+.motivation-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.motivation-card {
+  padding: 20px 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.motivation-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-size: 18px;
+  color: var(--ink);
+}
+.motivation-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+.motivation-card p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+@media (max-width: 1100px) {
+  .motivation-grid {
+    grid-template-columns: 1fr;
+  }
+}

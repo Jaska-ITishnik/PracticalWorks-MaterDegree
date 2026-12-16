@@ -1,4 +1,6 @@
-export const dictionaries = {
+import { extraDictionaries } from './locales.extra';
+
+const baseDictionaries = {
   uz: {
     home: 'Laboratoriya',
     labs: 'Amaliy ishlar',
@@ -1526,6 +1528,11 @@ export const dictionaries = {
     'gray.order0':
       'Порядок 0: математически G(0) состоит из одного элемента — пустого слова; Python-код из PDF возвращает пустой список при n ≤ 0. Эта работа начинается с n = 1.',
   },
+} as const;
+export const dictionaries = {
+  uz: { ...baseDictionaries.uz, ...extraDictionaries.uz },
+  en: { ...baseDictionaries.en, ...extraDictionaries.en },
+  ru: { ...baseDictionaries.ru, ...extraDictionaries.ru },
 } as const;
 export type Locale = keyof typeof dictionaries;
 export type TranslationKey = keyof typeof dictionaries.en;

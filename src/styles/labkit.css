@@ -1390,3 +1390,122 @@ button.bit-cell:hover {
 .field > .segmented {
   justify-self: start;
 }
+
+/* ---------- Worked calculation ("Calculation step by step") ---------- */
+.worked-calc {
+  padding: 22px 24px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+}
+.lab-sim .worked-calc h3.worked-title,
+.worked-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+.worked-intro {
+  margin: 0 0 14px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.worked-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.worked-steps > li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.worked-num {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 800;
+  font-size: 15px;
+}
+.worked-body {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.worked-step-title {
+  font-size: 16px;
+  color: var(--ink);
+  padding-top: 4px;
+}
+.worked-formula,
+.worked-work,
+.worked-result {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.worked-formula {
+  display: block;
+  color: var(--muted);
+}
+.worked-work {
+  color: var(--ink-2);
+}
+.worked-result {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+  justify-self: start;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+.worked-note {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.work-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  max-height: 320px;
+  overflow: auto;
+}
+.work-lines code {
+  font-family: var(--font-mono);
+  font-size: 14.5px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.worked-footer {
+  margin-top: 14px;
+}
+@media (max-width: 640px) {
+  .worked-calc {
+    padding: 18px 16px;
+  }
+  .worked-steps > li {
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 10px;
+  }
+  .worked-num {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+  }
+}

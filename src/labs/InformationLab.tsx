@@ -7,6 +7,7 @@ import {
   pdfY,
 } from '../algorithms/information';
 import type { Locale, TranslationKey } from '../i18n';
+import { sumExpression, WorkedCalc, WorkLines, type CalcStep } from '../components/lab/LabKit';
 import { InformationChart } from './InformationChart';
 type T = (key: TranslationKey, params?: Record<string, string | number>) => string;
 type Entry = { name: string; p: string };
@@ -188,6 +189,11 @@ export function InformationLab({
               {t('info.entropyResult', { value: fmt(entropy.bits) })}
             </output>
             <InformationChart rows={entropy.rows} label={t('info.chart')} format={fmt} />
+            <WorkedCalc
+              title={t('calcTitle')}
+              intro={t('info.c.intro')}
+              steps={entropySteps(entropy, t, language)}
+            />
             <div
               className="adc-table-wrap"
               role="region"
@@ -268,6 +274,11 @@ export function InformationLab({
               {t('info.miResult', { value: fmt(mi.bits) })}
             </output>
             <p>{t('info.pairCount', { count: mi.count })}</p>
+            <WorkedCalc
+              title={t('calcTitle')}
+              intro={t('info.c.miIntro')}
+              steps={miSteps(mi, t, language)}
+            />
             <p>{t('info.nats', { bits: fmt(mi.bits), nats: fmt(mi.nats) })}</p>
             <div className="adc-table-wrap" role="region" tabIndex={0} aria-label={t('info.joint')}>
               <table>
@@ -373,4 +384,128 @@ export function InformationLab({
       </section>
     </div>
   );
+}
+
+const MAX_LINES = 24;
+const fixed = (language: Locale) => (n: number) =>
+  new Intl.NumberFormat(language, { maximumFractionDigits: 4 }).format(
+    Math.abs(n) < 5e-13 ? 0 : n,
+  );
+const entropyOf = (ps: number[]) => ps.reduce((s, p) => (p > 0 ? s - p * Math.log2(p) : s), 0);
+
+/** Entropy worked step by step, using the rows produced by measureEntropy. */
+function entropySteps(
+  entropy: ReturnType<typeof measureEntropy>,
+  t: T,
+  language: Locale,
+): CalcStep[] {
+  const f = fixed(language);
+  const rows = entropy.rows;
+  const n = rows.length;
+  const hmax = Math.log2(n);
+  const steps: CalcStep[] = [
+    {
+      title: t('info.c.sum'),
+      formula: 'Σ p(x) = 1',
+      work: sumExpression(rows.map((r) => f(r.probability))),
+      result: `= ${f(entropy.sum)}`,
+      note: t('info.c.sumNote'),
+    },
+    {
+      title: t('info.c.self'),
+      formula: 'I(x) = −log₂ p(x) = log₂ (1 / p(x))',
+      work: (
+        <WorkLines
+          lines={rows.map((r) =>
+            r.probability === 0
+              ? `${r.name}: ${t('info.c.zero')}`
+              : `I(${r.name}) = −log₂ ${f(r.probability)} = ${f(-Math.log2(r.probability))}`,
+          )}
+        />
+      ),
+      note: t('info.c.selfNote'),
+    },
+    {
+      title: t('info.c.weight'),
+      formula: '−p(x) · log₂ p(x) = p(x) · I(x)',
+      work: (
+        <WorkLines
+          lines={rows.map((r) =>
+            r.probability === 0
+              ? `${r.name}: 0`
+              : `${r.name}: ${f(r.probability)} × ${f(-Math.log2(r.probability))} = ${f(r.contribution)}`,
+          )}
+        />
+      ),
+    },
+    {
+      title: t('info.c.total'),
+      formula: 'H(X) = −Σ p(x) · log₂ p(x)',
+      work: sumExpression(rows.map((r) => f(r.contribution))),
+      result: t('code.c.payloadUnit', { value: f(entropy.bits) }),
+    },
+  ];
+  if (n > 1)
+    steps.push({
+      title: t('info.c.max'),
+      formula: 'Hmax = log₂ N',
+      work: `Hmax = log₂ ${n} = ${f(hmax)}`,
+      result: `${f(entropy.bits)} / ${f(hmax)} = ${f((100 * entropy.bits) / hmax)} %`,
+      note: t('info.c.maxNote', { ratio: f((100 * entropy.bits) / hmax) }),
+    });
+  return steps;
+}
+
+/** Mutual information worked step by step from the counts of measureMutualInformation. */
+function miSteps(
+  mi: ReturnType<typeof measureMutualInformation>,
+  t: T,
+  language: Locale,
+): CalcStep[] {
+  const f = fixed(language);
+  const n = mi.count;
+  const marginal = (name: string, list: typeof mi.xMarginals) =>
+    list.map((c) => `p(${name}=${c.value}) = ${c.count}/${n} = ${f(c.probability)}`);
+  const observed = mi.cells.filter((c) => c.count > 0);
+  const lines = observed
+    .slice(0, MAX_LINES)
+    .map(
+      (c) =>
+        `(${c.x}, ${c.y}): ${c.count}/${n} · log₂(${f(c.probability)} / (${f(c.px)} · ${f(c.py)})) = ${f(c.contribution)}`,
+    );
+  if (observed.length > MAX_LINES)
+    lines.push(t('info.c.more', { count: observed.length - MAX_LINES }));
+  const hx = entropyOf(mi.xMarginals.map((c) => c.probability));
+  const hy = entropyOf(mi.yMarginals.map((c) => c.probability));
+  return [
+    { title: t('info.c.n'), result: `n = ${n}` },
+    {
+      title: t('info.c.px'),
+      formula: 'p(x) = n(x) / n',
+      work: <WorkLines lines={marginal('x', mi.xMarginals)} />,
+    },
+    {
+      title: t('info.c.py'),
+      formula: 'p(y) = n(y) / n',
+      work: <WorkLines lines={marginal('y', mi.yMarginals)} />,
+    },
+    {
+      title: t('info.c.cells'),
+      formula: 'p(x,y) · log₂ [p(x,y) / (p(x) · p(y))]',
+      work: <WorkLines lines={lines} />,
+      note: t('info.c.cellsNote'),
+    },
+    {
+      title: t('info.c.miTotal'),
+      formula: 'I(X;Y) = Σ …',
+      work: sumExpression(observed.map((c) => f(c.contribution))),
+      result: t('code.c.payloadUnit', { value: f(mi.bits) }),
+    },
+    {
+      title: t('info.c.bounds'),
+      formula: '0 ≤ I(X;Y) ≤ min(H(X), H(Y))',
+      result: `0 ≤ ${f(mi.bits)} ≤ ${f(Math.min(hx, hy))}`,
+      note: t('info.c.boundsNote', { hx: f(hx), hy: f(hy) }),
+    },
+  ];
 }

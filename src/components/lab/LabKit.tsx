@@ -140,3 +140,84 @@ export function Details({ summary, children }: { summary: string; children: Reac
     </details>
   );
 }
+
+/**
+ * One line of a worked calculation: what we compute (plain words), the general
+ * formula, the same formula with the current numbers substituted, and the result.
+ */
+export type CalcStep = {
+  title: string;
+  formula?: string;
+  work?: ReactNode;
+  result?: ReactNode;
+  note?: ReactNode;
+};
+
+/** "Calculation step by step" panel. Every value shown must come from the real computation. */
+export function WorkedCalc({
+  title,
+  intro,
+  steps,
+  footer,
+}: {
+  title: string;
+  intro?: ReactNode;
+  steps: CalcStep[];
+  footer?: ReactNode;
+}) {
+  return (
+    <section className="worked-calc" aria-label={title}>
+      <h3 className="worked-title">
+        <span aria-hidden="true">✎</span> {title}
+      </h3>
+      {intro ? <p className="worked-intro">{intro}</p> : null}
+      <ol className="worked-steps">
+        {steps.map((step, i) => (
+          <li key={i}>
+            <span className="worked-num" aria-hidden="true">
+              {i + 1}
+            </span>
+            <div className="worked-body">
+              <strong className="worked-step-title">{step.title}</strong>
+              {step.formula ? <code className="worked-formula">{step.formula}</code> : null}
+              {step.work ? <div className="worked-work">{step.work}</div> : null}
+              {step.result !== undefined && step.result !== null ? (
+                <div className="worked-result">
+                  <span aria-hidden="true">⇒ </span>
+                  {step.result}
+                </div>
+              ) : null}
+              {step.note ? <p className="worked-note">{step.note}</p> : null}
+            </div>
+          </li>
+        ))}
+      </ol>
+      {footer ? <div className="worked-footer">{footer}</div> : null}
+    </section>
+  );
+}
+
+/** Monospaced list of substituted lines, e.g. one line per symbol. */
+export function WorkLines({ lines }: { lines: ReactNode[] }) {
+  return (
+    <ul className="work-lines">
+      {lines.map((line, i) => (
+        <li key={i}>
+          <code>{line}</code>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Join already formatted numbers into "a + b − c" (negative terms shown as subtraction). */
+export function sumExpression(terms: string[]): string {
+  return terms
+    .map((term, i) => {
+      const negative = term.startsWith('-') || term.startsWith('−');
+      const body = negative ? term.slice(1) : term;
+      if (i === 0) return negative ? `−${body}` : body;
+      return negative ? `− ${body}` : `+ ${body}`;
+    })
+    .join(' ');
+}

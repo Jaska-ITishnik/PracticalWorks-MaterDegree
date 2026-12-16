@@ -17,6 +17,18 @@ Frontend-only React, TypeScript and Vite; hash routes; Uzbek Latin (default), En
 ## Current boundaries
 All seven practical works have tested, interactive simulators in uz/en/ru. Labs 1 and 5–7 use the new guided lesson layout; labs 2–4 still use their first-generation interiors inside the new page shell (Phase B pending). The unverified legacy draft `src/algorithms/index.ts` was never imported and has been deleted (2026-12-01).
 
+## Lab motivation and worked calculations — 2026-12-16
+Feedback from the Lab 1 defense: students must be able to answer “why is it needed?”, “real-life example” and “how does it help us?”, and the calculations must be easier to follow.
+- Every lab page now opens with a “Why this topic matters” section (three cards: why we need it, a real-life example, what it gives us), in uz/en/ru. The examples were chosen so they are factually safe: CD/phone audio rates, Morse code, DEFLATE/PNG/JPEG/MP3 Huffman stages, ECC (SECDED) memory, turnstile/regex, rotary encoders.
+- New shared `WorkedCalc` panel (LabKit): numbered steps, each showing plain-language purpose → general formula → the same formula with the current numbers → result → short reason. All numbers come from the same pure algorithm results the tables use; nothing is recomputed differently.
+  - Lab 1: selected sample: t = i/fs, x(t), N = 2ᵇ, Δ, clipping, k = ⌊(x′+5)/Δ+0.5⌋ (separate exact-halfway note), q, e with the Δ/2 bound, bit-weight expansion of the code, bits per second. PDF mode: ⌊x+0.5⌋ rounding.
+  - Lab 2: Σp check, self-information per outcome, contributions, sum, H/Hmax; MI: n, p(x), p(y), each observed cell contribution (max 24 lines), sum, bound 0 ≤ I ≤ min(H(X),H(Y)).
+  - Labs 3–4: counts → probabilities, splits (Δ of weights) or merges, code lengths, L, H, η = H/L, payload Σnᵢℓᵢ, comparison with ⌈log₂K⌉ fixed-length code; Lab 4 also storage arithmetic (15 + 8K, ⌈bits/8⌉, padding, total vs UTF-8).
+  - Lab 5: redundancy r/n and why 2ʳ ≥ m+r+1; XOR line per parity bit; per-group re-check sₖ and syndrome as sum + binary.
+  - Lab 6: δ applications so far and the final q ∈ F decision. Lab 7: binary/shift/bitwise XOR and the inverse running XOR, with bit-weight expansions.
+- Verification: `npm test` 97 passed (new `tests/worked-calc.test.tsx`: motivation cards on all 7 labs × 3 languages, ADC midpoint sample k = 8 with halfway note, Shannon–Fano 48 − 44 = 4 bits saved and η = 100 %, Huffman 15 + 8·10 = 95-byte table, Hamming S = 1 + 2 + 8 = 11 = 1011₂ in en and ru); translation check passed; typecheck and root/subpath builds passed. Headless Chrome screenshots inspected for desktop (1440 px) and mobile (390 px): motivation cards, ADC/information/Shannon–Fano/Huffman storage/Hamming/automata/Gray panels, Russian MI panel.
+- Known limit: displayed terms are rounded to 4 decimals, so a hand-added sum of the shown terms can differ from the exact result in the last digit.
+
 ## Algorithm conventions for later milestones
 ADC: 1–12 bits, endpoint-inclusive voltage levels, explicit clipping, midpoint-up default and ties-to-even comparison. Entropy/MI: bits by default, nats conversion, zero contributions and strict validation. Shannon–Fano: sorted descending weights, code-point tie order, earliest balanced split, single symbol 0. Huffman: Unicode code points matching Shannon–Fano, deterministic min-weight queue, left 0/right 1; storage 15-byte header + 8 bytes per code-point/frequency entry + ceil(payload bits/8). UTF-8 byte length is a separate baseline. Hamming: even parity, 4/8/16 data bits, r derived from 2^r >= m+r+1, UTF-8 and original-length padding. DFA: starts-with-1, ends-with-1, even parity. Gray: reflected binary code, widths 1–10, XOR conversion/inverse.
 

@@ -8,6 +8,8 @@ import {
 } from '../algorithms/shannonFano';
 import type { Locale, TranslationKey } from '../i18n';
 import { FanoTree } from './FanoTree';
+import { WorkedCalc, WorkLines } from '../components/lab/LabKit';
+import { codeSteps } from './codeCalc';
 export type FanoState = { text: string; step: number; bits: string | null };
 export const initialFanoState: FanoState = { text: pdfFanoText, step: 0, bits: null };
 type T = (key: TranslationKey, params?: Record<string, string | number>) => string;
@@ -180,6 +182,35 @@ export function ShannonFanoLab({
                 <p>{t('sf.payload', { value: result.payloadBits })}</p>
               </div>
               <p className="adc-fine">{t('sf.payloadNote')}</p>
+              <WorkedCalc
+                title={t('calcTitle')}
+                steps={codeSteps({
+                  rows: result.rows,
+                  symbolCount: result.symbolCount,
+                  entropy: result.entropy,
+                  average: result.average,
+                  payloadBits: result.payloadBits,
+                  t,
+                  language,
+                  construction: {
+                    title: t('code.c.splits'),
+                    formula: '|W₀ − W₁| → min',
+                    work: (
+                      <WorkLines
+                        lines={result.steps.map(
+                          (e) =>
+                            `${e.prefix || t('code.c.root')}: ${e.left.map((x) => JSON.stringify(x)).join(' ')} | ${e.right
+                              .map((x) => JSON.stringify(x))
+                              .join(' ')}  →  |${e.leftWeight} − ${e.rightWeight}| = ${Math.abs(
+                              e.leftWeight - e.rightWeight,
+                            )}`,
+                        )}
+                      />
+                    ),
+                    note: t('code.c.splitsNote'),
+                  },
+                })}
+              />
               <h3>{t('sf.encoded')}</h3>
               <pre className="fano-bitstream">{result.encoded}</pre>
               <label className="fano-input">

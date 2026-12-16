@@ -8,7 +8,7 @@ import {
   type Dfa,
   type MachineId,
 } from '../algorithms/automata';
-import { Callout, Details, StageNote } from '../components/lab/LabKit';
+import { Callout, Details, StageNote, WorkedCalc, WorkLines } from '../components/lab/LabKit';
 import type { Translate, TranslationKey } from '../i18n';
 
 export type AutomataState = { machine: MachineId; input: string; position: number };
@@ -228,6 +228,38 @@ export function AutomataLab({
               </tbody>
             </table>
           </div>
+
+          <WorkedCalc
+            title={t('calcTitle')}
+            intro={t('dfa.c.intro')}
+            steps={[
+              { title: t('dfa.c.start'), result: dfa.start },
+              {
+                title: t('dfa.c.read'),
+                formula: 'δ(qᵢ, aᵢ) = qᵢ₊₁',
+                work: position ? (
+                  <WorkLines
+                    lines={result.steps
+                      .slice(0, position)
+                      .map((s) => `${s.index + 1}) δ(${s.from}, ${s.symbol}) = ${s.to}`)}
+                  />
+                ) : (
+                  t('dfa.c.none')
+                ),
+              },
+              {
+                title: t('dfa.c.final'),
+                formula: 'q_final ∈ F ?',
+                work: finished
+                  ? `${result.final} ${result.accepted ? '∈' : '∉'} F = {${dfa.accepting.join(', ')}}`
+                  : undefined,
+                result: finished
+                  ? t(result.accepted ? 'dfa.c.yes' : 'dfa.c.no')
+                  : undefined,
+                note: finished ? undefined : t('dfa.c.wait'),
+              },
+            ]}
+          />
         </div>
       ) : null}
 

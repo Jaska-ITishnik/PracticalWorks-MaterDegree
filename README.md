@@ -19,7 +19,7 @@ npm run build
 npm run build:subpath
 ```
 
-Translations are bundled in src/locales.ts; src/i18n.ts provides typed keys, interpolation validation and safe storage. Add every key to all three dictionaries. The UZ/EN/RU switch does not remount the app; simulator inputs survive route and language changes in memory until reload. Only the locale is stored, under infolab.locale. Unsupported or blocked storage falls back to uz. No runtime translation/font API or backend.
+Translations are bundled in src/locales.ts and src/locales.extra.ts (lab motivation cards and step-by-step calculation panels, merged into the same dictionaries); src/i18n.ts provides typed keys, interpolation validation and safe storage. Add every key to all three dictionaries. The UZ/EN/RU switch does not remount the app; simulator inputs survive route and language changes in memory until reload. Only the locale is stored, under infolab.locale. Unsupported or blocked storage falls back to uz. No runtime translation/font API or backend.
 
 ## Static hosting
 Vite uses relative base `./`, so the built assets work at root and repository paths. Hash routes stay after # and do not require server rewrites. Import assets through Vite; any future public assets must use import.meta.env.BASE_URL. Never hardcode root /assets paths.
@@ -41,7 +41,7 @@ See docs/PROJECT_PLAN.md for agreed milestones/status and docs/source-notes.md f
 
 Simulator inputs, steps and selections live in memory above the routes, so they survive language and page changes until reload. Input limits and conventions (tie-breaking, padding, units) are listed in `docs/PROJECT_PLAN.md`; PDF page references and corrections in `docs/source-notes.md`.
 
-Project layout: `src/algorithms/` pure calculations · `src/labs/` simulators · `src/components/` shell and shared LabKit (stepper, metrics, callouts, details) · `src/locales.ts` all translations · `tests/` algorithm, UI and translation tests · `scripts/locale-keys.py` adds or removes a translation key in all three languages at once.
+Project layout: `src/algorithms/` pure calculations · `src/labs/` simulators · `src/components/` shell and shared LabKit (stepper, metrics, callouts, details) · `src/locales.ts` + `src/locales.extra.ts` all translations · `tests/` algorithm, UI and translation tests · `scripts/locale-keys.py` adds or removes a translation key in all three languages at once (it edits `src/locales.ts` only; edit `src/locales.extra.ts` by hand).
 
 ## Live site and deployment
 https://infolab-practical-labs.netlify.app (Netlify site ID `b037d7b0-3073-401b-b17b-912635f4fe76`).

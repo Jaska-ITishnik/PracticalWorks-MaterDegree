@@ -26,6 +26,29 @@ export function LabPage({ lab, t, simulator }: { lab: Lab; t: Translate; simulat
         <p className="lead">{t(`${lab.slug}.description`)}</p>
       </header>
 
+      <section className="motivation" aria-labelledby={`why-${lab.slug}`}>
+        <h2 id={`why-${lab.slug}`}>{t('whyTitle')}</h2>
+        <div className="motivation-grid">
+          {(
+            [
+              ['need', 'whyNeed', '?'],
+              ['example', 'whyExample', '◉'],
+              ['benefit', 'whyBenefit', '✓'],
+            ] as const
+          ).map(([part, heading, icon]) => (
+            <div className={`motivation-card is-${part}`} key={part}>
+              <h3>
+                <span className="motivation-icon" aria-hidden="true">
+                  {icon}
+                </span>
+                {t(heading)}
+              </h3>
+              <p>{t(`${lab.slug}.${part}`)}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section className="lesson-intro" aria-labelledby={`idea-${lab.slug}`}>
         <div className="lesson-text">
           <h2 id={`idea-${lab.slug}`}>{t('ideaTitle')}</h2>
